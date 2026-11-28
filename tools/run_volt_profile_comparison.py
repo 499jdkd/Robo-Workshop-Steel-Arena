@@ -31,6 +31,7 @@ def main():
     parser.add_argument('--after-client', type=Path, default=ROOT / '.cache/volt-refinement/after-profile-client')
     parser.add_argument('--revision', choices=['all','before','after'], default='all')
     parser.add_argument('--robot', default='volt', help='Character ID used in both revisions')
+    parser.add_argument('--compact-captures', action='store_true', help='Compress completed Windows capture folders between measurements, preserving all files')
     parser.add_argument('--scenarios', nargs='+', choices=['workshop','combat','ultimate','skill','shield'], default=['workshop','combat'])
     args = parser.parse_args()
     output = args.out.resolve()
@@ -104,6 +105,12 @@ def main():
                 child.wait(timeout=10)
             for stream in streams:
                 stream.close()
+        if args.compact_captures:
+            capture=ROOT/'.cache/rework-review'/capture_name
+            assert capture.resolve().is_relative_to((ROOT/'.cache/rework-review').resolve())
+            with (folder/'compression.log').open('w',encoding='utf-8') as stream:
+                subprocess.run(['compact.exe','/C','/S:'+str(capture),'/I','/Q','/EXE:LZX'],
+                    stdout=stream,stderr=subprocess.STDOUT,check=True)
     print(output / "summary.json", flush=True)
 
 

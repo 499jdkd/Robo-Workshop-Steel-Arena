@@ -10,6 +10,7 @@ from robot_designs import DESIGNS
 
 ATTACKS = {"attack", "quick", "pierce", "burst", "emp", "special", "ultimate"}
 ACTIONS = ATTACKS | {"guard", "dodge", "charge"}
+BALANCE_REVISION = "cobra-evasion-1"
 INTERACTIONS = (
     ("Щит", "Обычный удар", "Снижает урон на 72%; EMP временно отключает щит"),
     ("Пробитие", "Щит", "Разрушает стойку, но расходует 4 энергии"),
@@ -134,6 +135,13 @@ def action_cost(actor, action):
     )
 
 
+def action_cooldown(actor, action):
+    """Recovery is shared by the UI, local resolver and authoritative server."""
+    if action == "dodge":
+        return 2 if actor["robot"] == "cobra" else 3
+    return 3 if action == "special" else 2 if action in {"pierce", "burst", "emp"} else 0
+
+
 def action_error(actor, action):
     if action not in allowed(actor):
         return "Это действие не поддерживает выбранное оружие"
@@ -202,7 +210,7 @@ def resolve_action(actor, target, action, *, seed=0):
         a["energy"] -= 2
         a["focus"] = max(0, a["focus"] - 1)
         a["dodge"] = True
-        a["dodge_cooldown"] = 3
+        a["dodge_cooldown"] = action_cooldown(a, "dodge")
         a["heat"] = 0
     elif action in ATTACKS:
         cost = action_cost(a, action)

@@ -71,9 +71,9 @@ void main() {
     },
   );
 
-  test('all 30 unchanged rigs play a shot at the preview release, once', () {
+  test('all 29 unchanged rigs play a shot at the preview release, once', () {
     for (final id in robotVoices.keys.where(
-      (id) => !{'volt', 'titan'}.contains(id),
+      (id) => !{'volt', 'titan', 'cobra'}.contains(id),
     )) {
       final cues = <RobotAudioCue>[];
       final scene = create(id, cues);

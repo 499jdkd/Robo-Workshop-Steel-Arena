@@ -355,11 +355,22 @@ void main() {
       final picture = recorder.endRecording(),
           image = await picture.toImage(1600, 2760);
       final png = (await image.toByteData(format: ui.ImageByteFormat.png))!;
-      final out = Directory('../../.cache/titan-v43/review')
+      final out = Directory('../../.cache/cobra-v44/titan-regression')
         ..createSync(recursive: true);
       File(
         '${out.path}/all-actions.png',
       ).writeAsBytesSync(png.buffer.asUint8List());
+      final v43Codec = await ui.instantiateImageCodec(
+        File('test/fixtures/titan-approved-v43.png').readAsBytesSync(),
+      );
+      final v43 = (await v43Codec.getNextFrame()).image;
+      expect(
+        (await image.toByteData())!.buffer.asUint8List(),
+        (await v43.toByteData())!.buffer.asUint8List(),
+        reason: 'All sixty approved Titan v43 poses retain their pixels',
+      );
+      v43.dispose();
+      v43Codec.dispose();
       final approvedCodec = await ui.instantiateImageCodec(
         File('test/fixtures/titan-approved-v42.png').readAsBytesSync(),
       );
