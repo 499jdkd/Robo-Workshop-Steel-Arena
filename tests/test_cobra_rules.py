@@ -74,7 +74,9 @@ class CobraRulesTests(unittest.TestCase):
             shutil.copytree(ROOT / "server", root / "server", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
             (root / "src").mkdir()
             copied = next(line for line in (ROOT / "server/Dockerfile").read_text().splitlines() if line.startswith("COPY src/")).split()[1:-1]
+            allowed = (ROOT / '.dockerignore').read_text().splitlines()
             for name in copied:
+                self.assertIn('!' + name, allowed, f'{name} must be included in the Docker build context')
                 shutil.copy2(ROOT / name, root / name)
             env = dict(os.environ)
             env.pop("CLICKER_ARENA_DATABASE_URL", None)
