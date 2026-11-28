@@ -115,6 +115,7 @@ def health():
         "service": "clicker-arena",
         "protocol": 1,
         "rules_version": 3,
+        "balance_revision": "cobra-evasion-1",
         "features": ["friends", "duel-codes", "balanced", "clan-roles", "history"],
         "opponents": "human-only",
         "storage": "postgresql" if is_postgres(target) else "transactional-sqlite",
