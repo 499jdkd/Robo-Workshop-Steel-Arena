@@ -11,6 +11,68 @@ import 'package:flet_rive/src/robot/robot_audio.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test(
+    'Cobra joints never separate during close, far and mirrored attacks',
+    () {
+      for (final action in [
+        'attack',
+        'quick',
+        'special',
+        'ultimate',
+        'guard',
+      ]) {
+        for (final facing in [-1.0, 1.0]) {
+          for (final distance in [140.0, 500.0, 1100.0]) {
+            for (var j = 0; j <= 120; j++) {
+              final pose = GamePose(0);
+              applyCobraPose(pose, action, j / 120);
+              final rig = sampleCobraRig(
+                pose,
+                const Offset(600, 220),
+                Offset(600 + distance * facing, 170),
+                .75,
+                facing,
+              );
+              for (var i = 1; i < rig.links.length; i++) {
+                final a = rig.links[i - 1], b = rig.links[i];
+                expect(
+                  (a.position - b.position).distance,
+                  lessThanOrEqualTo(
+                    cobraMaxPitch *
+                            .75 *
+                            (a.radius < b.radius ? a.radius : b.radius) +
+                        .00001,
+                  ),
+                  reason: '$action t=${j / 120} gap $i',
+                );
+              }
+            }
+          }
+        }
+      }
+    },
+  );
+  test(
+    'Cobra approaches on the floor before progressively winding around its victim',
+    () {
+      const origin = Offset(120, 240), target = Offset(650, 210);
+      final approach = GamePose(0);
+      applyCobraPose(approach, 'ultimate', .35);
+      final a = sampleCobraRig(approach, origin, target, .75, 1);
+      expect(approach.extra['cobraWrap'], 0);
+      expect(a.links[25].position.dx, greaterThan(origin.dx + 150));
+      expect(approach.y, 0);
+      final winding = GamePose(0);
+      applyCobraPose(winding, 'ultimate', .54);
+      final b = sampleCobraRig(winding, origin, target, .75, 1);
+      expect(b.wrap, greaterThan(.2));
+      expect(b.wrap, lessThan(.95));
+      expect(
+        (b.links.first.position - target).distance,
+        greaterThan((b.head - target).distance),
+      );
+    },
+  );
+  test(
     'Cobra preserves its flared hood inside phone edges after floor movement',
     () {
       for (final size in [
@@ -151,13 +213,13 @@ void main() {
       expect(cues.where((c) => c.name == 'cobra_bite').length, 1);
       cues.clear();
       scene.showcase('ultimate');
-      run(4.5);
+      run(5.3);
       expect(cues.where((c) => c.name == 'cobra_crush').length, 3);
       expect(cues.where((c) => c.name == 'laser'), isEmpty);
       cues.clear();
       scene.audio.muted = true;
       scene.showcase('ultimate');
-      run(4.5);
+      run(5.3);
       scene.audio.muted = false;
       run(.2);
       expect(cues, isEmpty);
@@ -246,7 +308,7 @@ void main() {
     () {
       for (final target in [const Offset(260, 150), const Offset(750, 150)]) {
         final pose = GamePose(0);
-        applyCobraPose(pose, 'ultimate', .90);
+        applyCobraPose(pose, 'ultimate', .87);
         final rig = sampleCobraRig(pose, const Offset(130, 220), target, .7, 1);
         expect(rig.wrap, 1);
         expect(rig.links.any((l) => l.behind), true);
@@ -332,7 +394,7 @@ void main() {
     final picture = recorder.endRecording(),
         image = await picture.toImage(1950, 3600);
     final png = (await image.toByteData(format: ui.ImageByteFormat.png))!;
-    final out = Directory('../../.cache/cobra-v44/review')
+    final out = Directory('../../.cache/cobra-v45/review')
       ..createSync(recursive: true);
     File(
       '${out.path}/all-actions.png',

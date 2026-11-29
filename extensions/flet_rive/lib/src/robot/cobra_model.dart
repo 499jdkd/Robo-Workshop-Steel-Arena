@@ -735,6 +735,44 @@ void drawCobraHead(
   }
   _drawPart(c, 'head', cached: cached);
   final p = Paint();
+  // Visible pressure chambers drive the spit: pistons compress the fluid before
+  // the jaw opens, so the attack reads as a squirt rather than a tiny bullet.
+  for (final side in [-1, 1]) {
+    final center = Offset(side * 37.0, 27);
+    final r = 8 + 4 * charge;
+    c.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: center, width: 2 * r, height: 25 + 8 * charge),
+        const Radius.circular(6),
+      ),
+      p
+        ..color = _silver
+        ..style = PaintingStyle.fill,
+    );
+    c.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(
+          center: center,
+          width: 2 * r - 5,
+          height: 19 + 8 * charge,
+        ),
+        const Radius.circular(4),
+      ),
+      p..color = _green.withValues(alpha: .5 + .5 * power),
+    );
+    c.drawLine(
+      center + Offset(-r + 3, 7 - 12 * charge),
+      center + Offset(r - 3, 7 - 12 * charge),
+      p
+        ..color = _mint.withValues(alpha: power)
+        ..strokeWidth = 3,
+    );
+    c.drawCircle(
+      center + const Offset(-2, -5),
+      2.2,
+      p..color = _edge.withValues(alpha: power * .8),
+    );
+  }
   final eye = Offset(3 + gaze.dx.clamp(-3, 3), 3 + gaze.dy.clamp(-2, 2));
   c.save();
   c.translate(eye.dx, eye.dy);
@@ -743,6 +781,7 @@ void drawCobraHead(
     Offset.zero,
     22,
     p
+      ..color = Colors.white
       ..shader = RadialGradient(
         colors: [
           _mint.withValues(alpha: power),

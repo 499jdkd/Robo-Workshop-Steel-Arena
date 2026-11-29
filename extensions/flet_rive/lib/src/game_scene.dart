@@ -458,6 +458,8 @@ class GameSceneClock extends ChangeNotifier {
       p.extra['cobraGait'],
       p.extra['cobraSweep'],
       p.extra['cobraGrowth'],
+      p.extra['cobraAdvance'],
+      p.shield,
     );
     final cached = opponent ? _cobraEnemyRig : _cobraPlayerRig;
     if (cached != null && key == (opponent ? _cobraEnemyKey : _cobraPlayerKey))
@@ -2576,6 +2578,7 @@ class GameEffectsPainter extends CustomPainter {
         scene.cobraFaceAim(actor),
         scene.floor,
         reduced: scene.reduced,
+        preview: !scene.arena,
       );
     }
     // Titan's travelling fists must remain visible when they contact a native

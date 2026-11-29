@@ -73,7 +73,7 @@ void main() {
             frame.dispose();
           });
           final recoveryFrames = id == 'cobra' && ultimate
-              ? 230
+              ? 290
               : id == 'titan' && ultimate
               ? 170
               : 110;

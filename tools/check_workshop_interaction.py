@@ -126,7 +126,7 @@ def main():
             click(args.tap_x,args.tap_y,hold=.9)
             time.sleep(.3)
             assert state()["manual_taps"] == baseline["manual_taps"], "Long press awarded resources"
-            time.sleep(4.8 if args.robot == 'cobra' else 1.8)
+            time.sleep(5.6 if args.robot == 'cobra' else 1.8)
             for _ in range(5):
                 click(args.tap_x,args.tap_y)
             for _ in range(60):

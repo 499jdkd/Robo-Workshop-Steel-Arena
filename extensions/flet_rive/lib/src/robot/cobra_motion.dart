@@ -7,7 +7,7 @@ const cobraActionSeconds = <String, double>{
   'attack': 1.3,
   'quick': .95,
   'special': 2.3,
-  'ultimate': 4.4,
+  'ultimate': 5.2,
   'guard': 1.8,
   'dodge': 1.05,
   'charge': 2.1,
@@ -42,13 +42,13 @@ const cobraCues = <String, List<VoltCue>>{
   ],
   'ultimate': [
     VoltCue(.08, 'cobra_charge'),
-    VoltCue(.31, 'cobra_slide'),
+    VoltCue(.20, 'cobra_slide'),
     VoltCue(.64, 'cobra_lock'),
     VoltCue(.67, 'cobra_crush'),
     VoltCue(.77, 'cobra_crush'),
-    VoltCue(.90, 'cobra_crush'),
+    VoltCue(.87, 'cobra_crush'),
   ],
-  'guard': [VoltCue(.16, 'cobra_lock')],
+  'guard': [VoltCue(.09, 'cobra_servo'), VoltCue(.28, 'cobra_lock')],
   'dodge': [VoltCue(.14, 'cobra_slide')],
   'charge': [VoltCue(.17, 'cobra_charge')],
   'joy': [VoltCue(.22, 'robot_reply_beast')],
@@ -82,7 +82,7 @@ double _hold(double t, double a, double b, double c, double d) =>
     smooth((t - a) / (b - a)) * (1 - smooth((t - c) / (d - c)));
 double cobraPressure(double t) => math.max(
   pulse(t, .63, .71),
-  math.max(pulse(t, .74, .82), pulse(t, .86, .96)),
+  math.max(pulse(t, .73, .81), pulse(t, .83, .91)),
 );
 
 VoltFrame applyCobraPose(
@@ -107,10 +107,13 @@ VoltFrame applyCobraPose(
   var hood = .65, jaw = .03, tongue = 0.0, charge = 0.0, lunge = 0.0;
   var whip = 0.0, coil = 0.0, wrap = 0.0, pressure = 0.0, power = 1.0;
   var growth = 0.0, gait = .2, sweep = 0.0, discharge = 0.0;
+  var advance = 0.0;
   switch (action) {
     case 'attack':
       charge = _hold(t, .05, .24, .27, .46);
-      lunge = _hold(t, .28, .86, .9, 1);
+      advance = _hold(t, .15, .52, .91, 1);
+      lunge = _hold(t, .52, .86, .9, 1);
+      gait = .2 + 1.5 * advance;
       p.x = -13 * charge;
       hood += .22 * charge;
       jaw = .85 * _hold(t, .2, .52, .9, 1);
@@ -118,6 +121,8 @@ VoltFrame applyCobraPose(
       p.focus = charge;
       p.eyeY *= .72;
     case 'quick':
+      advance = _hold(t, .08, .34, .91, 1);
+      gait = .2 + 1.8 * advance;
       whip = _hold(t, .25, .86, .90, 1);
       sweep = math.sin(t * math.pi * 2) * .25;
       hood = .45;
@@ -125,15 +130,18 @@ VoltFrame applyCobraPose(
       discharge = pulse(t, .84, .99);
     case 'special':
       charge = _hold(t, .03, .4, .42, .69);
-      jaw = _hold(t, .28, .41, .55, .82);
+      jaw = 1.2 * _hold(t, .24, .40, .61, .82);
       hood = .68 + .35 * charge;
       tongue = .4 * charge;
-      p.x = -9 * charge;
+      p.x = -15 * charge - 12 * pulse(t, .42, .63);
+      p.head -= .14 * pulse(t, .42, .63);
       discharge = pulse(t, .86, .99);
     case 'ultimate':
       charge = _hold(t, .02, .28, .31, .60);
       growth = .24 * _hold(t, .06, .27, .92, 1);
-      wrap = _hold(t, .3, .64, .92, 1);
+      advance = _hold(t, .18, .40, .95, 1);
+      wrap = _hold(t, .40, .65, .90, .96);
+      gait = .2 + 1.6 * advance * (1 - wrap);
       pressure = cobraPressure(t) * wrap;
       hood = .65 + .6 * math.max(charge, wrap);
       jaw = .7 * _hold(t, .2, .42, .92, 1);
@@ -143,7 +151,7 @@ VoltFrame applyCobraPose(
     case 'guard':
       coil = _hold(t, .02, .2, .82, 1);
       hood = .6 + .35 * coil;
-      p.shield = coil;
+      p.shield = _hold(t, .04, .30, .84, 1);
       pressure = guardImpact ?? 0;
       p.head = -.16 * pressure;
     case 'dodge':
@@ -227,6 +235,7 @@ VoltFrame applyCobraPose(
         equippedWeapon.isNotEmpty && {'attack', 'quick'}.contains(action)
         ? pulse(t, cobraReleases[action]!, cobraReleases[action]! + .12)
         : 0,
+    'cobraAdvance': advance,
     'cobraHood': hood,
     'cobraJaw': jaw,
     'cobraTongue': tongue,
@@ -287,11 +296,27 @@ class CobraRig {
     this.pressure,
     this.scale,
     this.facing,
+    this.origin,
   );
   final List<CobraLink> links;
-  final Offset head, strike, socket;
+  final Offset head, strike, socket, origin;
   final double headAngle, wrap, pressure, scale, facing;
 }
+
+/// Attach fluid and effects to the actual rotating, opening mouth.
+Offset cobraMouth(CobraRig rig, GamePose pose) {
+  final q = Offset(43, 24 + 8 * (pose.extra['cobraJaw'] ?? 0));
+  final a = rig.headAngle,
+      scale = rig.scale * (1 + (pose.extra['cobraGrowth'] ?? 0));
+  return rig.head +
+      Offset(
+            (q.dx * math.cos(a) - q.dy * math.sin(a)) * rig.facing,
+            q.dx * math.sin(a) + q.dy * math.cos(a),
+          ) *
+          scale;
+}
+
+const cobraMaxPitch = 22.0;
 
 Offset _bezier(Offset a, Offset b, Offset c, Offset d, double t) {
   final v = 1 - t;
@@ -353,7 +378,10 @@ CobraRig sampleCobraRig(
       whip = f('cobraWhip', 0),
       gait = f('cobraGait', .2),
       sweep = f('cobraSweep', 0);
-  Offset world(Offset p) => origin + Offset(p.dx * facing, p.dy) * s;
+  final advance = f('cobraAdvance', 0);
+  final approach = math.max(0.0, (target.dx - origin.dx) * facing - 160 * s);
+  final base = origin + Offset(approach * facing * advance, 0);
+  Offset world(Offset p) => base + Offset(p.dx * facing, p.dy) * s;
   final restHead = world(_rest(1, clock, gait, sweep));
   final biteHead = target - Offset(44 * facing, 19) * s;
   final points = <Offset>[];
@@ -366,14 +394,23 @@ CobraRig sampleCobraRig(
     p +=
         (target - world(_rest(0, clock, gait, sweep))) *
         (whip * math.pow(1 - u, 3));
-    final theta = u * math.pi * 4.6 + math.pi / 2;
-    final defensive =
+    final theta =
+        (1 - u) * math.pi * 3.5 + math.pi + (1 - wrap) * math.pi * 1.4;
+    final defensiveTheta = u * math.pi * 4.6 + math.pi / 2;
+    var defensive =
         origin +
         Offset(
-              math.cos(theta) * 68 * facing,
-              79 - u * 70 + math.sin(theta) * 15,
+              math.cos(defensiveTheta) * 68 * facing,
+              79 - u * 70 + math.sin(defensiveTheta) * 15,
             ) *
             s;
+    if (pose.shield > 0) {
+      defensive = Offset.lerp(
+        defensive,
+        origin + Offset(35 * facing, -55) * s,
+        smooth((u - .72) / .28) * pose.shield,
+      )!;
+    }
     p = Offset.lerp(p, defensive, coil)!;
     final radius = targetRadius * (1 - .15 * pressure);
     final around =
@@ -383,9 +420,29 @@ CobraRig sampleCobraRig(
               78 - u * 150 + math.sin(theta) * 19,
             ) *
             s;
-    p = Offset.lerp(p, around, wrap)!;
+    final localWrap = smooth((wrap - (1 - u) * .3) / .7);
+    p = Offset.lerp(p, around, localWrap)!;
     points.add(p);
-    depths.add(wrap > .16 && math.sin(theta) < -.08 && u < .94);
+    depths.add(localWrap > .25 && math.sin(theta) < -.08 && u < .94);
+  }
+  double radius(int i) =>
+      (.35 + .65 * smooth(i / 13)) * (1 + f('cobraGrowth', 0) * .6);
+  // Inextensible mechanical joints: let the rest of the body follow a strike
+  // rather than stretching the neck into a row of separated balls.
+  if (whip > .01) {
+    for (var i = 1; i < count; i++) {
+      final d = points[i] - points[i - 1],
+          limit = cobraMaxPitch * s * math.min(radius(i), radius(i - 1));
+      if (d.distance > limit)
+        points[i] = points[i - 1] + d * (limit / d.distance);
+    }
+  } else {
+    for (var i = count - 2; i >= 0; i--) {
+      final d = points[i] - points[i + 1],
+          limit = cobraMaxPitch * s * math.min(radius(i), radius(i + 1));
+      if (d.distance > limit)
+        points[i] = points[i + 1] + d * (limit / d.distance);
+    }
   }
   final links = <CobraLink>[];
   for (var i = 0; i < count; i++) {
@@ -396,14 +453,18 @@ CobraRig sampleCobraRig(
       CobraLink(
         points[i],
         math.atan2(delta.dy, delta.dx),
-        (.35 + .65 * smooth(i / 13)) * (1 + f('cobraGrowth', 0) * .6),
+        radius(i),
         depths[i],
       ),
     );
   }
   final head = points.last;
-  final aim = math.atan2((target - head).dy, (target - head).dx * facing);
-  final headAngle = pose.head + (aim - pose.head) * lunge;
+  final headTarget = target - Offset(0, 85 * s * wrap);
+  final aim = math.atan2(
+    (headTarget - head).dy,
+    (headTarget - head).dx * facing,
+  );
+  final headAngle = pose.head + (aim - pose.head) * math.max(lunge, wrap * .75);
   final growth = 1 + f('cobraGrowth', 0);
   Offset headPoint(Offset q) =>
       head +
@@ -427,5 +488,6 @@ CobraRig sampleCobraRig(
     pressure,
     s,
     facing,
+    origin,
   );
 }

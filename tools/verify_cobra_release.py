@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import subprocess
 import wave
 import zipfile
 
@@ -19,6 +20,12 @@ CHANGED = {
         'robot_arena','robot_preview']),
 }
 MARKERS = ['drawCobraHead','paintCobraEffects','applyCobraPose','cobraWrap','cobra_crush']
+REFINEMENT_CHANGED = {
+    'extensions/flet_rive/lib/src/game_scene.dart',
+    *(f'extensions/flet_rive/lib/src/robot/cobra_{name}.dart'
+      for name in ['motion', 'model', 'effects']),
+    'src/robot_catalog.py',
+}
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
@@ -56,6 +63,51 @@ def verify_scope():
         other_31_ability_rows_preserved=True, preserved_files=preserved,
         old_audio_count=len(list((BASE/'src/assets/audio').iterdir())),new_cobra_audio=new)
 
+
+def verify_refinement_scope():
+    """The effects revision changes no combat values, saves, server or other rigs."""
+    base = ROOT / '.cache/cobra-v45/baseline'
+    preserved = {}
+    with zipfile.ZipFile(base.parent / 'baseline-v44.zip') as archive:
+        names = sorted(n for n in archive.namelist() if not n.endswith('/'))
+    changed = set()
+    for name in names:
+        before, after = (base/name).read_bytes(), (ROOT/name).read_bytes()
+        if Path(name).suffix in {'.py', '.dart', '.rml', '.svg', '.json'}:
+            before, after = before.replace(b'\r\n', b'\n'), after.replace(b'\r\n', b'\n')
+        if before != after:
+            assert name in REFINEMENT_CHANGED, 'Unexpected refinement change: ' + name
+            changed.add(name)
+        else:
+            preserved[name] = sha(before)
+    assert changed == REFINEMENT_CHANGED, changed ^ REFINEMENT_CHANGED
+    before = ability_rows(base/'src/robot_abilities.py')
+    after = ability_rows(ROOT/'src/robot_abilities.py')
+    assert len(before) == 32 and before == after
+    portrait = (ROOT/'src/assets/art/portraits/cobra.png').read_bytes()
+    assert portrait[:8] == b'\x89PNG\r\n\x1a\n'
+    assert int.from_bytes(portrait[16:20], 'big') == 512
+    assert int.from_bytes(portrait[20:24], 'big') == 512
+    server = {}
+    revision = '7ca0399300001f83d2c3e7c3c60bb417c25916a3'
+    server_names = subprocess.check_output(
+        ['git', 'ls-tree', '-r', '--name-only', revision, '--', 'server', '.dockerignore'],
+        cwd=ROOT, text=True).splitlines()
+    for name in server_names:
+        before = subprocess.check_output(['git', 'show', revision+':'+name], cwd=ROOT)
+        after = (ROOT/name).read_bytes()
+        if Path(name).suffix in {'.py', '.md', '.txt', '.json', '.yaml', '.yml'} or name in {'.dockerignore', 'server/Dockerfile'}:
+            before, after = before.replace(b'\r\n', b'\n'), after.replace(b'\r\n', b'\n')
+        assert before == after, 'Server changed during the visual refinement: ' + name
+        server[name] = sha(before)
+    return dict(baseline='7ca0399300001f83d2c3e7c3c60bb417c25916a3',
+        changed_runtime_files=sorted(changed), preserved_files=preserved,
+        all_32_combat_ability_rows_preserved=True,
+        other_31_characters_preserved=True,
+        all_32_original_svg_portraits_preserved=True,
+        player_storage_and_server_preserved=True, preserved_server_files=server,
+        new_native_cobra_portrait=dict(size=[512, 512], sha256=sha(portrait)))
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--build-number',type=int,default=44)
@@ -64,20 +116,22 @@ def main():
     out.mkdir(exist_ok=True,parents=True)
     report=dict(build=args.build_number,status='checking',physical_android_tested=False)
     try:
-        report['scope']=verify_scope()
+        report['scope']=verify_refinement_scope() if args.build_number >= 45 else verify_scope()
         if not args.source_only:
             apk=ROOT/f'build/apk-game-v{args.build_number}/clicker.apk'
             report['apk']=dict(bytes=apk.stat().st_size,sha256=sha(apk.read_bytes()),native_markers={},assets={})
             with zipfile.ZipFile(apk) as z:
                 for abi in ['arm64-v8a','armeabi-v7a','x86_64']:
                     native=z.read(f'lib/{abi}/libapp.so')
-                    for marker in MARKERS:
+                    markers = MARKERS + (['_warmBodyAtlas'] if args.build_number >= 45 else [])
+                    for marker in markers:
                         assert marker.encode() in native, (abi,marker)
-                    report['apk']['native_markers'][abi]=MARKERS
+                    report['apk']['native_markers'][abi]=markers
                 with zipfile.ZipFile(io.BytesIO(z.read('assets/app.zip'))) as app:
                     for file in [ROOT/'src/assets/animation/game_robot.riv',
                             *sorted((ROOT/'src/assets/audio').iterdir()),
-                            *sorted((ROOT/'src/assets/art/portraits').glob('*.svg'))]:
+                            *sorted((ROOT/'src/assets/art/portraits').glob('*.svg')),
+                            *([ROOT/'src/assets/art/portraits/cobra.png'] if args.build_number >= 45 else [])]:
                         name='assets/'+file.relative_to(ROOT/'src/assets').as_posix()
                         assert app.read(name) == file.read_bytes(), name
                         report['apk']['assets'][name]=sha(file.read_bytes())

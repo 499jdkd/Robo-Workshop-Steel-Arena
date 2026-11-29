@@ -33,6 +33,7 @@ void paintCobraEffects(
   Offset face,
   double floor, {
   bool reduced = false,
+  bool preview = false,
 }) {
   final s = rig.scale, t = frame.t;
   const green = Color(0xFF79FFD0),
@@ -113,38 +114,124 @@ void paintCobraEffects(
       );
     }
   }
-  if (frame.action == 'special' && t >= .42 && t <= .98) {
-    final u = smooth((t - .42) / .48),
-        from = rig.head + Offset(44 * rig.facing, 19) * s;
-    final at =
-        Offset.lerp(from, face, u)! +
-        Offset(0, -math.sin(u * math.pi) * 34 * s);
-    if (t < .90) {
-      for (var i = 0; i < (reduced ? 2 : 5); i++) {
-        final v = (u - i * .035).clamp(0.0, 1.0);
+  if (frame.action == 'special' && t >= .42 && t <= 1) {
+    final u = unit((t - .42) / .44), from = cobraMouth(rig, pose);
+    Offset point(double v) =>
+        Offset.lerp(from, face, v)! +
+        Offset(0, -math.sin(v * math.pi) * 65 * s);
+    final at = point(u);
+    if (t < .86) {
+      final left = <Offset>[], right = <Offset>[];
+      const steps = 12;
+      for (var i = 0; i <= steps; i++) {
+        final f = i / steps, v = (u - .26 * (1 - f)).clamp(0.0, 1.0);
+        final q = point(v),
+            d =
+                point((v + .005).clamp(0.0, 1.0)) -
+                point((v - .005).clamp(0.0, 1.0));
+        final n = d.distance < .001
+            ? const Offset(0, 1)
+            : Offset(-d.dy, d.dx) / d.distance;
+        final w =
+            (3 + 18 * math.sin(f * math.pi / 2)) *
+            (1 + .12 * math.sin(i * 2.1 + t * 53)) *
+            s;
+        left.add(q + n * w);
+        right.add(q - n * w);
+      }
+      final blob = Path()..addPolygon([...left, ...right.reversed], true);
+      c.drawPath(
+        blob,
+        p
+          ..style = PaintingStyle.fill
+          ..color = const Color(0xFF247F62),
+      );
+      c.drawPath(
+        blob,
+        p
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3 * s
+          ..color = green,
+      );
+      c.drawOval(
+        Rect.fromCenter(center: at, width: 42 * s, height: 35 * s),
+        p
+          ..style = PaintingStyle.fill
+          ..color = green,
+      );
+      c.drawOval(
+        Rect.fromCenter(
+          center: at + Offset(-4, -6) * s,
+          width: 18 * s,
+          height: 7 * s,
+        ),
+        p..color = white.withValues(alpha: .85),
+      );
+      for (var i = 0; i < (reduced ? 3 : 7); i++) {
+        final v = (u - .04 - i * .028).clamp(0.0, 1.0);
         final q =
-            Offset.lerp(from, face, v)! +
-            Offset(0, -math.sin(v * math.pi) * 34 * s);
+            point(v) +
+            Offset(
+                  math.sin(i * 2.4) * 11,
+                  (i.isEven ? -1 : 1) * (15 + i * 3.0),
+                ) *
+                s;
         c.drawCircle(
           q,
-          (8 - i * .9) * s,
-          p
-            ..style = PaintingStyle.fill
-            ..color = green.withValues(alpha: .65 - i * .1),
+          (3.5 + i % 3) * s,
+          p..color = green.withValues(alpha: .8),
         );
       }
-      c.drawCircle(at, 4 * s, p..color = white);
-    } else {
-      final hit = pulse(t, .89, 1);
-      sparks(face, hit);
-      ring(target + Offset(0, 40 * s), 56, 15, green, hit, width: 4);
-      for (var i = 0; i < (reduced ? 3 : 7); i++) {
-        final a = i * 1.9,
-            point =
-                face +
-                Offset(math.cos(a) * 25, math.sin(a) * 24 + 55 * (t - .9)) * s;
-        line(point, point + Offset(2, 12) * s, green, 3, hit);
+      final expel = pulse(t, .42, .60);
+      for (final side in [-1, 1]) {
+        line(
+          from + Offset(0, side * 6) * s,
+          from + Offset(25 * rig.facing, side * 16) * s,
+          green,
+          4,
+          expel,
+        );
       }
+    } else {
+      final hit = 1 - smooth((t - .86) / .14);
+      c.drawOval(
+        Rect.fromCenter(
+          center: face + Offset(0, 12 * (1 - hit)) * s,
+          width: 75 * s,
+          height: 52 * s,
+        ),
+        p
+          ..style = PaintingStyle.fill
+          ..color = green.withValues(alpha: hit * .34),
+      );
+      for (var i = 0; i < (reduced ? 7 : 12); i++) {
+        final a = i * 2.4, dir = Offset(math.cos(a), math.sin(a));
+        final q =
+            face +
+            dir * (20 + 55 * (1 - hit)) * s +
+            Offset(0, 22 * (1 - hit)) * s;
+        line(face + dir * 12 * s, q, green, 5.0 - i % 3, hit * .85);
+        c.drawCircle(
+          q,
+          (4 + i % 3) * s,
+          p
+            ..style = PaintingStyle.fill
+            ..color = green.withValues(alpha: hit),
+        );
+      }
+      for (var i = 0; i < 4; i++) {
+        final q =
+            face + Offset(-25 + i * 17.0, 20 + (1 - hit) * (25 + i * 7)) * s;
+        line(q, q + Offset(0, 10 + 10 * (1 - hit)) * s, green, 4, hit * .8);
+      }
+      ring(
+        face,
+        30 + 45 * (1 - hit),
+        24 + 25 * (1 - hit),
+        white,
+        hit * .5,
+        width: 2,
+      );
     }
   }
   if ({'attack', 'quick'}.contains(frame.action) && frame.discharge > .01) {
@@ -181,27 +268,78 @@ void paintCobraEffects(
     }
   }
   if (frame.shield > .02) {
-    final center = rig.head + Offset(-18 * rig.facing, 64) * s;
-    ring(center, 91, 102, green, frame.shield * .5, width: 3);
-    c.drawArc(
-      Rect.fromCenter(center: center, width: 178 * s, height: 204 * s),
-      -.95,
-      1.9,
-      false,
+    final shield = frame.shield,
+        center = rig.origin + Offset(15 * rig.facing, 0) * s;
+    final hit = math.max(frame.shieldHit, preview ? pulse(t, .52, .74) : 0.0);
+    final rx = 180 * shield, ry = 155 * shield;
+    c.drawOval(
+      Rect.fromCenter(center: center, width: rx * 2 * s, height: ry * 2 * s),
       p
-        ..color = white.withValues(alpha: frame.shield * .9)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 5 * s,
+        ..style = PaintingStyle.fill
+        ..color = green.withValues(alpha: .06 * shield + .1 * hit),
     );
-    for (var i = 0; i < 5; i++) {
-      final at = center + Offset(rig.facing * 68, -52 + i * 25.0) * s;
-      line(
-        at,
-        at + Offset(rig.facing * 13, -5) * s,
-        green,
-        3,
-        frame.shield * .8,
+    ring(center, rx, ry, green, shield * .85, width: 4 + 3 * hit);
+    ring(center, rx - 9, ry - 9, white, shield * .45, width: 1.7);
+    for (var i = 0; i < 7; i++) {
+      final a = -1.28 + i * .425,
+          deploy =
+              smooth((t - .035 - i * .018) / .23) *
+              (1 - smooth((t - .84) / .16));
+      final at =
+          center +
+          Offset(rig.facing * 180 * math.cos(a), 155 * math.sin(a)) *
+              s *
+              deploy;
+      c.save();
+      c.translate(at.dx, at.dy);
+      c.rotate(a * rig.facing);
+      c.scale(s * deploy, s * deploy);
+      final plate = Path()
+        ..addPolygon(const [
+          Offset(-11, -25),
+          Offset(8, -30),
+          Offset(18, -13),
+          Offset(17, 20),
+          Offset(-4, 29),
+          Offset(-14, 11),
+        ], true);
+      c.drawPath(
+        plate,
+        p
+          ..style = PaintingStyle.fill
+          ..color = const Color(0xE52E5351),
       );
+      c.drawPath(
+        plate,
+        p
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5
+          ..color = green,
+      );
+      c.drawLine(
+        const Offset(5, -17),
+        const Offset(7, 16),
+        p
+          ..strokeWidth = 4
+          ..color = white.withValues(alpha: .7 + .3 * hit),
+      );
+      c.restore();
+    }
+    for (var i = 0; i < 4; i++) {
+      final v = ((t * 2 + i / 4) % 1) * 2 - 1, y = v * 132;
+      final width = math.sqrt(math.max(0.0, 1 - v * v)) * 158;
+      line(
+        center + Offset(-width, y) * s,
+        center + Offset(width, y) * s,
+        green,
+        1.5,
+        shield * .32,
+      );
+    }
+    if (hit > .01) {
+      final at = center + Offset(rig.facing * (180 - 8 * hit), -5) * s;
+      sparks(at, hit);
+      ring(at, 12 + 25 * (1 - hit), 20 + 38 * (1 - hit), white, hit, width: 3);
     }
   }
   if (frame.trail > .01) {
