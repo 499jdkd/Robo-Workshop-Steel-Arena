@@ -358,6 +358,8 @@ def RobotDetail(page, session, identity, on_home=None):
 
     rows.append(preview_stage(session, identity, on_expand=inspect))
     rows.append(preview_controls(session, identity))
+    from robot_tactics import tactics_card
+    rows.append(tactics_card(identity))
     if owned:
         rows.append(
             ft.Row(

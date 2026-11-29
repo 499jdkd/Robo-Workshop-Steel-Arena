@@ -21,9 +21,11 @@ def online_actions(online, command):
     actor = match["state"][side]
     target = match["state"]["b" if side == "a" else "a"]
     blocked = "Роботы выполняют ход…" if online.busy else "Ход соперника" if match["state"]["turn"] != side else ""
-    return [action_control(actor, action, command(action), online.session.state.accent,
+    from robot_tactics import matchup_hint
+    return [ft.Container(ft.Text(matchup_hint(actor, target), size=11, color=MUTED, max_lines=3), col=12),
+            *[action_control(actor, action, command(action), online.session.state.accent,
                            target=target, blocked=blocked, key=f"online-{action}")
-            for action in ACTION_TITLES if action in allowed(actor)]
+              for action in ACTION_TITLES if action in allowed(actor)]]
 
 
 @ft.component

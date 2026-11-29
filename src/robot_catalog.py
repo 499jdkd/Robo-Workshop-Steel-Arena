@@ -35,6 +35,8 @@ class Robot:
 
     @property
     def image(self):
+        if self.id == "cobra":
+            return "art/portraits/cobra.png"
         return f"art/portraits/{self.id}.svg"
 
     @property

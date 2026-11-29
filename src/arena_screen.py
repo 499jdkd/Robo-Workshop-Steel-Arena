@@ -254,6 +254,9 @@ def action_panel(session, *, wide=False):
             meter("Супер", actor["super_charge"], 100, GOLD, "Нужно 100% и 4 энергии"),
         ], spacing=9, run_spacing=9),
     ]
+    if modern and target and active:
+        from robot_tactics import matchup_hint
+        controls.append(ft.Text(matchup_hint(actor, target), size=11, color=MUTED, max_lines=3))
     if modern and actor["energy"] < 2 and active and not busy:
         controls.append(ft.Text(f"Мало энергии. Фокус: +{min(actor['max_energy']-actor['energy'], actor['regen']+3)} энергии. Щит: +{min(actor['max_energy']-actor['energy'], actor['regen'])} энергии. Оба действия бесплатны.", color=GREEN, size=12))
     if actor.get("stun"):

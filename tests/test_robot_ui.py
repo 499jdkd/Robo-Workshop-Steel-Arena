@@ -133,6 +133,23 @@ class RobotUITests(unittest.IsolatedAsyncioTestCase):
             (760, 2),
         )
 
+    async def test_cobra_collection_portrait_stays_current_after_profile_return(self):
+        self.session.state = GameState(
+            level=6, robot_levels={"cobra": 1}, active_robot="cobra", egg_id=""
+        )
+        root = self.root(shop_screen.ShopScreen)
+        for _ in range(2):
+            tile = self.keyed(root, "robot-open-cobra")
+            images = [c.src for c in render_controls(tile) if isinstance(c, ft.Image)]
+            self.assertEqual(images, ["art/portraits/cobra.png"])
+            await tile.on_click(None)
+            self.assertEqual(self.session.robot_detail, "cobra")
+            await self.keyed(root, "robot-detail-back").on_click(None)
+            self.assertEqual(self.session.robot_detail, "")
+        for robot in ROBOTS:
+            if robot.id != "cobra":
+                self.assertEqual(robot.image, f"art/portraits/{robot.id}.svg")
+
     async def test_classic_upgrades_tab_uses_real_hooks_and_controls(self):
         root = self.root(shop_screen.ShopScreen)
         tabs = [

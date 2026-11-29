@@ -5,7 +5,7 @@ from copy import deepcopy
 import flet as ft
 
 from armory import BY_ID
-from combat_rules import action_cost, action_error, resolve_action
+from combat_rules import action_cost, action_cooldown, action_error, resolve_action
 from robot_abilities import ABILITIES
 from ui_shared import GOLD, INK, MUTED, button_style
 
@@ -37,7 +37,7 @@ def action_info(actor, action, target=None, *, blocked=""):
     """No player state, RNG state, energy or inventory is modified by a preview."""
     cost = action_cost(actor, action)
     reason = blocked or action_error(actor, action)
-    cooldown = 3 if action in {"special", "dodge"} else 2 if action in {"pierce", "burst", "emp"} else 0
+    cooldown = action_cooldown(actor, action)
     strength, weakness = TACTICS.get(action, (ABILITIES[actor["robot"]].effect, "Учитывай щит, уворот и запас энергии"))
     if action in {"guard", "charge"}:
         recovery = min(actor["max_energy"] - actor["energy"], actor["regen"] + (3 if action == "charge" else 0))

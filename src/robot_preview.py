@@ -37,7 +37,7 @@ def preview_controls(session, identity):
         ("ultimate", "Супер", "gold", ft.Icons.AUTO_AWESOME_ROUNDED),
         ("guard", "Защита", "green", ft.Icons.SHIELD_ROUNDED),
     ]
-    if identity == "volt":
+    if identity in {"volt", "titan", "cobra"}:
         actions += [
             ("quick", "Быстрый", "blue", ft.Icons.BOLT_ROUNDED),
             ("dodge", "Уворот", "blue", ft.Icons.DOUBLE_ARROW_ROUNDED),
@@ -56,6 +56,7 @@ def preview_controls(session, identity):
         ft.Text(ability.title, color=GOLD, size=17, weight=ft.FontWeight.BOLD),
         ft.Text(ability.choreography + ".", color=INK, size=12),
         ft.Text(ability.effect + ".", color=MUTED, size=12),
+        *([ft.Text("Атака — укус · быстрый — хвост · навык — магнитный плевок · супер — захват корпусом. Приёмы показываются на учебном сопернике.", color=INK, size=12)] if identity == "cobra" else []),
         ft.ResponsiveRow([
             ft.Container(game_button(label, show(action), kind=kind, icon=icon,
                                      key=f"preview-{action}-{identity}"), col=6)

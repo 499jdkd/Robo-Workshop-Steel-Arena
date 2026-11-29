@@ -189,6 +189,10 @@ class RobotCollectionTests(unittest.TestCase):
                         ElementTree.fromstring(content).tag,
                         "{http://www.w3.org/2000/svg}svg",
                     )
+                elif path.suffix == ".png":
+                    self.assertEqual(content[:8], b"\x89PNG\r\n\x1a\n", name)
+                    self.assertGreater(int.from_bytes(content[16:20], "big"), 0)
+                    self.assertGreater(int.from_bytes(content[20:24], "big"), 0)
                 else:
                     self.assertEqual(content[:4], b"RIFF", name)
                     self.assertEqual(content[8:12], b"WEBP", name)
