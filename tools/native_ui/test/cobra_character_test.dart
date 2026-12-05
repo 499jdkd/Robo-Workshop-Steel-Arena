@@ -394,7 +394,7 @@ void main() {
     final picture = recorder.endRecording(),
         image = await picture.toImage(1950, 3600);
     final png = (await image.toByteData(format: ui.ImageByteFormat.png))!;
-    final out = Directory('../../.cache/cobra-v45/review')
+    final out = Directory('../../.cache/cobra-v46/review')
       ..createSync(recursive: true);
     File(
       '${out.path}/all-actions.png',

@@ -92,7 +92,7 @@ void main() {
         final picture = recorder.endRecording(),
             img = await picture.toImage(1688, 1560);
         final png = (await img.toByteData(format: ui.ImageByteFormat.png))!;
-        final out = Directory('../../.cache/cobra-v45/review')
+        final out = Directory('../../.cache/cobra-v46/review')
           ..createSync(recursive: true);
         File(
           '${out.path}/arena-wrap.png',

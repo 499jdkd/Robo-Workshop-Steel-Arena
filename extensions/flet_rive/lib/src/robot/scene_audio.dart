@@ -139,6 +139,8 @@ class SceneAudio {
     'cobra_lock': .46,
     'cobra_crush': .65,
     'cobra_shutdown': 1.5,
+    'cobra_hiss': .72,
+    'cobra_acid': 1.3,
     'robot_reply_light': .22,
     'robot_reply_heavy': .28,
     'robot_reply_bio': .27,

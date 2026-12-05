@@ -33,16 +33,22 @@ const cobraReleases = <String, double>{
   'emp': .42,
 };
 const cobraCues = <String, List<VoltCue>>{
-  'attack': [VoltCue(.13, 'cobra_servo'), VoltCue(.86, 'cobra_bite')],
+  'attack': [
+    VoltCue(.13, 'cobra_servo'),
+    VoltCue(.27, 'cobra_hiss'),
+    VoltCue(.86, 'cobra_bite'),
+  ],
   'quick': [VoltCue(.12, 'cobra_slide'), VoltCue(.86, 'cobra_whip')],
   'special': [
     VoltCue(.14, 'cobra_charge'),
+    VoltCue(.24, 'cobra_hiss'),
     VoltCue(.42, 'cobra_spit'),
     VoltCue(.90, 'cobra_lock'),
   ],
   'ultimate': [
     VoltCue(.08, 'cobra_charge'),
     VoltCue(.20, 'cobra_slide'),
+    VoltCue(.28, 'cobra_hiss'),
     VoltCue(.64, 'cobra_lock'),
     VoltCue(.67, 'cobra_crush'),
     VoltCue(.77, 'cobra_crush'),
@@ -60,7 +66,7 @@ const cobraCues = <String, List<VoltCue>>{
   ],
   'victory': [VoltCue(.12, 'victory'), VoltCue(.55, 'cobra_lock')],
   'defeat': [VoltCue(.16, 'cobra_shutdown')],
-  'anger': [VoltCue(.19, 'cobra_servo')],
+  'anger': [VoltCue(.19, 'cobra_hiss')],
   'surprise': [VoltCue(.12, 'robot_surprise')],
   'jump': [VoltCue(.13, 'cobra_servo'), VoltCue(.76, 'cobra_slide')],
   'inspect': [VoltCue(.22, 'cobra_servo')],
@@ -107,12 +113,15 @@ VoltFrame applyCobraPose(
   var hood = .65, jaw = .03, tongue = 0.0, charge = 0.0, lunge = 0.0;
   var whip = 0.0, coil = 0.0, wrap = 0.0, pressure = 0.0, power = 1.0;
   var growth = 0.0, gait = .2, sweep = 0.0, discharge = 0.0;
-  var advance = 0.0;
+  var advance = 0.0, tension = 0.0, threat = 0.0;
   switch (action) {
     case 'attack':
       charge = _hold(t, .05, .24, .27, .46);
       advance = _hold(t, .15, .52, .91, 1);
-      lunge = _hold(t, .52, .86, .9, 1);
+      tension = _hold(t, .03, .23, .66, .76);
+      threat = math.max(tension, pulse(t, .70, .95));
+      lunge = _hold(t, .72, .86, .9, 1);
+      sweep = -.35 * tension;
       gait = .2 + 1.5 * advance;
       p.x = -13 * charge;
       hood += .22 * charge;
@@ -128,6 +137,7 @@ VoltFrame applyCobraPose(
       hood = .45;
       p.x = -10 * math.sin(t * math.pi);
       discharge = pulse(t, .84, .99);
+      threat = .65 * whip;
     case 'special':
       charge = _hold(t, .03, .4, .42, .69);
       jaw = 1.2 * _hold(t, .24, .40, .61, .82);
@@ -135,6 +145,8 @@ VoltFrame applyCobraPose(
       tongue = .4 * charge;
       p.x = -15 * charge - 12 * pulse(t, .42, .63);
       p.head -= .14 * pulse(t, .42, .63);
+      tension = .55 * charge;
+      threat = .9 * charge;
       discharge = pulse(t, .86, .99);
     case 'ultimate':
       charge = _hold(t, .02, .28, .31, .60);
@@ -148,12 +160,15 @@ VoltFrame applyCobraPose(
       tongue = .5 * charge;
       discharge = pressure;
       p.eyeY *= .65;
+      threat = math.max(charge, wrap);
+      tension = .4 * charge * (1 - wrap);
     case 'guard':
       coil = _hold(t, .02, .2, .82, 1);
       hood = .6 + .35 * coil;
       p.shield = _hold(t, .04, .30, .84, 1);
       pressure = guardImpact ?? 0;
       p.head = -.16 * pressure;
+      threat = .65 * coil;
     case 'dodge':
       final slip = _hold(t, .05, .20, .54, 1);
       p.x = -88 * slip;
@@ -207,6 +222,8 @@ VoltFrame applyCobraPose(
       tongue = .7 * pulse(t, .2, .52);
       p.eyeY *= .6;
       p.head = .10 * math.sin(t * 20) * pulse(t, .1, .8);
+      threat = pulse(t, .02, .96);
+      tension = .65 * threat;
     case 'surprise':
       p.x = -23 * pulse(t, .03, .85);
       p.y = -14 * pulse(t, .05, .85);
@@ -230,12 +247,18 @@ VoltFrame applyCobraPose(
           ? math.sin((clock % 9.3 - 8.8) * math.pi / .5)
           : 0;
   }
+  final breath = math.sin(clock * 2.1) * power;
+  if (action == 'idle' || action == 'move') hood += .025 * breath;
+  if (action == 'defeat') gait *= power;
   p.extra.addAll({
     'cobraMuzzle':
         equippedWeapon.isNotEmpty && {'attack', 'quick'}.contains(action)
         ? pulse(t, cobraReleases[action]!, cobraReleases[action]! + .12)
         : 0,
     'cobraAdvance': advance,
+    'cobraTension': tension,
+    'cobraThreat': threat,
+    'cobraBreath': breath,
     'cobraHood': hood,
     'cobraJaw': jaw,
     'cobraTongue': tongue,
@@ -379,21 +402,26 @@ CobraRig sampleCobraRig(
       gait = f('cobraGait', .2),
       sweep = f('cobraSweep', 0);
   final advance = f('cobraAdvance', 0);
+  final tension = f('cobraTension', 0), breath = f('cobraBreath', 0);
   final approach = math.max(0.0, (target.dx - origin.dx) * facing - 160 * s);
   final base = origin + Offset(approach * facing * advance, 0);
   Offset world(Offset p) => base + Offset(p.dx * facing, p.dy) * s;
-  final restHead = world(_rest(1, clock, gait, sweep));
+  Offset rest(double u) =>
+      _rest(u, clock, gait, sweep) +
+      Offset(
+        -35 * tension * math.pow(u, 2) + 4 * breath * math.pow(u, 3),
+        14 * tension * math.pow(u, 2) - 3 * breath * math.pow(u, 3),
+      );
+  final restHead = world(rest(1));
   final biteHead = target - Offset(44 * facing, 19) * s;
   final points = <Offset>[];
   final depths = <bool>[];
   const count = 56;
   for (var i = 0; i < count; i++) {
     final u = i / (count - 1);
-    var p = world(_rest(u, clock, gait, sweep));
+    var p = world(rest(u));
     p += (biteHead - restHead) * (lunge * math.pow(u, 3));
-    p +=
-        (target - world(_rest(0, clock, gait, sweep))) *
-        (whip * math.pow(1 - u, 3));
+    p += (target - world(rest(0))) * (whip * math.pow(1 - u, 3));
     final theta =
         (1 - u) * math.pi * 3.5 + math.pi + (1 - wrap) * math.pi * 1.4;
     final defensiveTheta = u * math.pi * 4.6 + math.pi / 2;

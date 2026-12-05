@@ -370,26 +370,6 @@ void _art(Canvas c, String name) {
         ],
         const [_edge, _silver, Color(0xFF427567)],
       );
-      plate(
-        const [
-          Offset(-28, 25),
-          Offset(-14, 25),
-          Offset(-15, 61),
-          Offset(-21, 73),
-          Offset(-28, 45),
-        ],
-        const [_edge, _silver, Color(0xFF42716C)],
-      );
-      plate(
-        const [
-          Offset(25, 22),
-          Offset(38, 17),
-          Offset(39, 50),
-          Offset(31, 67),
-          Offset(26, 46),
-        ],
-        const [_edge, _silver, Color(0xFF42716C)],
-      );
       for (var side in [-1, 1]) {
         oval(
           Rect.fromCenter(
@@ -675,13 +655,30 @@ void _weapon(Canvas c, String id, double fire) {
   c.restore();
 }
 
-void _hood(Canvas c, CobraRig rig, double hood, bool cached) {
+void _hood(Canvas c, CobraRig rig, double hood, bool cached, double threat) {
   for (final side in [-1, 1]) {
     c.save();
     c.translate(-side * 24.0, 21);
     c.scale(side * (.8 + .9 * hood) * (1 - .4 * rig.wrap), 1);
     c.rotate((1 - hood) * .2);
     _drawPart(c, 'hood', cached: cached);
+    if (threat > .01) {
+      final warning = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 3
+        ..color = _amber.withValues(alpha: .8 * threat);
+      for (var i = 0; i < 3; i++) {
+        final y = -34 + i * 27.0;
+        c.drawPath(
+          Path()
+            ..moveTo(-43, y)
+            ..lineTo(-23, y - 8)
+            ..lineTo(-35, y + 8),
+          warning,
+        );
+      }
+    }
     c.restore();
   }
 }
@@ -692,7 +689,13 @@ void drawCobraHood(Canvas c, CobraRig rig, GamePose pose) {
   c.translate(rig.head.dx, rig.head.dy);
   c.scale(rig.scale * rig.facing * (1 + growth), rig.scale * (1 + growth));
   c.rotate(rig.headAngle);
-  _hood(c, rig, pose.extra['cobraHood'] ?? .65, true);
+  _hood(
+    c,
+    rig,
+    pose.extra['cobraHood'] ?? .65,
+    true,
+    pose.extra['cobraThreat'] ?? 0,
+  );
   c.restore();
 }
 
@@ -709,12 +712,13 @@ void drawCobraHead(
       jaw = pose.extra['cobraJaw'] ?? 0,
       tongue = pose.extra['cobraTongue'] ?? 0,
       charge = pose.extra['cobraCharge'] ?? 0,
-      growth = pose.extra['cobraGrowth'] ?? 0;
+      growth = pose.extra['cobraGrowth'] ?? 0,
+      threat = pose.extra['cobraThreat'] ?? 0;
   c.save();
   c.translate(rig.head.dx, rig.head.dy);
   c.scale(rig.scale * rig.facing * (1 + growth), rig.scale * (1 + growth));
   c.rotate(rig.headAngle);
-  if (includeHood) _hood(c, rig, hood, cached);
+  if (includeHood) _hood(c, rig, hood, cached, threat);
   _weapon(c, pose.weapon, pose.extra['cobraMuzzle'] ?? 0);
   c.save();
   c.translate(-30, 20);
@@ -735,6 +739,65 @@ void drawCobraHead(
   }
   _drawPart(c, 'head', cached: cached);
   final p = Paint();
+  c.drawOval(
+    Rect.fromCenter(
+      center: const Offset(1, 39),
+      width: 58,
+      height: 9 + 18 * jaw,
+    ),
+    p..color = _black,
+  );
+  // Each hollow fang folds on its own socket. The venom channel remains
+  // visible along the metal needle when the jaws open for the strike or spit.
+  for (final side in [-1, 1]) {
+    c.save();
+    c.translate(side < 0 ? -23 : 31, side < 0 ? 28 : 24);
+    c.rotate((side < 0 ? -.14 : .10) + .16 * jaw);
+    final length = 36 + 18 * jaw;
+    final fang = Path()
+      ..moveTo(-6, 0)
+      ..quadraticBezierTo(-8, 21, 0, length)
+      ..quadraticBezierTo(8, 22, 7, -2)
+      ..close();
+    c.drawPath(
+      fang,
+      p
+        ..style = PaintingStyle.fill
+        ..color = _silver,
+    );
+    c.drawPath(
+      fang,
+      p
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..color = _dark,
+    );
+    c.drawLine(
+      const Offset(-2, 3),
+      Offset(-1, length - 9),
+      p
+        ..strokeWidth = 2.5
+        ..color = _mint.withValues(alpha: power * (.45 + .55 * charge)),
+    );
+    c.drawCircle(
+      const Offset(1, 0),
+      4,
+      p
+        ..style = PaintingStyle.fill
+        ..color = _dark,
+    );
+    if (charge > .2) {
+      c.drawOval(
+        Rect.fromCenter(
+          center: Offset(0, length + 2),
+          width: 4 + 3 * charge,
+          height: 6 + 6 * charge,
+        ),
+        p..color = const Color(0xFFB7F652).withValues(alpha: charge * power),
+      );
+    }
+    c.restore();
+  }
   // Visible pressure chambers drive the spit: pistons compress the fluid before
   // the jaw opens, so the attack reads as a squirt rather than a tiny bullet.
   for (final side in [-1, 1]) {
@@ -808,7 +871,7 @@ void drawCobraHead(
   c.drawOval(
     Rect.fromCenter(
       center: Offset(3 + gaze.dx.clamp(-3, 3), 0),
-      width: 6 + 3 * charge,
+      width: 6 - 3.5 * threat,
       height: 27,
     ),
     p
@@ -821,6 +884,17 @@ void drawCobraHead(
     p..color = _edge.withValues(alpha: power * .85),
   );
   c.restore();
+  if (threat > .01) {
+    c.drawLine(
+      const Offset(-20, -14),
+      Offset(0, -15 + 6 * threat),
+      p
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4 * threat
+        ..color = _silver,
+    );
+    c.drawLine(Offset(0, -15 + 6 * threat), const Offset(21, -14), p);
+  }
   // Hinged armored eyelids show intent without a cartoon mouth.
   if (pose.sad > 0)
     c.drawLine(

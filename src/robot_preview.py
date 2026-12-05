@@ -56,7 +56,7 @@ def preview_controls(session, identity):
         ft.Text(ability.title, color=GOLD, size=17, weight=ft.FontWeight.BOLD),
         ft.Text(ability.choreography + ".", color=INK, size=12),
         ft.Text(ability.effect + ".", color=MUTED, size=12),
-        *([ft.Text("Атака — укус · быстрый — хвост · навык — магнитный плевок · супер — захват корпусом. Приёмы показываются на учебном сопернике.", color=INK, size=12)] if identity == "cobra" else []),
+        *([ft.Text("Атака — укус · быстрый — хвост · навык — кислотный плевок · супер — захват корпусом. Приёмы показываются на учебном сопернике.", color=INK, size=12)] if identity == "cobra" else []),
         ft.ResponsiveRow([
             ft.Container(game_button(label, show(action), kind=kind, icon=icon,
                                      key=f"preview-{action}-{identity}"), col=6)

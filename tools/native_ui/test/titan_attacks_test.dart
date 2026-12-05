@@ -236,7 +236,7 @@ void main() {
     final picture = recorder.endRecording(),
         image = await picture.toImage(3376, 780);
     final png = (await image.toByteData(format: ui.ImageByteFormat.png))!;
-    final out = Directory('../../.cache/cobra-v45/titan-regression')
+    final out = Directory('../../.cache/cobra-v46/titan-regression')
       ..createSync(recursive: true);
     File(
       '${out.path}/arena-attacks.png',

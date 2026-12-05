@@ -116,7 +116,7 @@ def main():
     out.mkdir(exist_ok=True,parents=True)
     report=dict(build=args.build_number,status='checking',physical_android_tested=False)
     try:
-        report['scope']=verify_refinement_scope() if args.build_number >= 45 else verify_scope()
+        report['scope']=verify_acid_scope() if args.build_number >= 46 else verify_refinement_scope() if args.build_number == 45 else verify_scope()
         if not args.source_only:
             apk=ROOT/f'build/apk-game-v{args.build_number}/clicker.apk'
             report['apk']=dict(bytes=apk.stat().st_size,sha256=sha(apk.read_bytes()),native_markers={},assets={})
@@ -124,6 +124,8 @@ def main():
                 for abi in ['arm64-v8a','armeabi-v7a','x86_64']:
                     native=z.read(f'lib/{abi}/libapp.so')
                     markers = MARKERS + (['_warmBodyAtlas'] if args.build_number >= 45 else [])
+                    if args.build_number >= 46:
+                        markers += ['paintCobraCorrosion', 'cobra_hiss', 'cobra_acid', 'cobraTension']
                     for marker in markers:
                         assert marker.encode() in native, (abi,marker)
                     report['apk']['native_markers'][abi]=markers
@@ -141,6 +143,43 @@ def main():
     finally:
         (out/'scope-and-package.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
     print(json.dumps({k:v for k,v in report.items() if k not in {'scope','apk'}}))
+
+def verify_acid_scope():
+    base = ROOT/'.cache/cobra-v46/baseline'
+    allowed = {
+        'extensions/flet_rive/lib/src/game_scene.dart',
+        'extensions/flet_rive/lib/src/robot/scene_audio.dart',
+        *(f'extensions/flet_rive/lib/src/robot/cobra_{n}.dart' for n in ['motion','model','effects']),
+        'src/robot_preview.py', 'src/assets/art/portraits/cobra.png',
+    }
+    preserved, changed = {}, set()
+    with zipfile.ZipFile(base.parent/'baseline-v45.zip') as z:
+        for name in sorted(n for n in z.namelist() if not n.endswith('/')):
+            before, after = z.read(name), (ROOT/name).read_bytes()
+            if Path(name).suffix in {'.py','.dart','.rml','.svg','.json','.md','.txt','.yml','.yaml'} or name in {'.dockerignore','server/Dockerfile'}:
+                before, after = before.replace(b'\r\n',b'\n'), after.replace(b'\r\n',b'\n')
+            if before != after:
+                assert name in allowed, 'Unexpected acid revision change: '+name
+                changed.add(name)
+            else:
+                preserved[name] = sha(before)
+    assert changed == allowed, changed ^ allowed
+    before, after = ability_rows(base/'src/robot_abilities.py'), ability_rows(ROOT/'src/robot_abilities.py')
+    assert len(before) == 32 and before == after
+    audio = {}
+    for name, seconds in {'cobra_hiss':.72,'cobra_acid':1.3}.items():
+        data = (ROOT/f'src/assets/audio/{name}.wav').read_bytes()
+        with wave.open(io.BytesIO(data)) as w:
+            assert (w.getnchannels(),w.getsampwidth(),w.getframerate()) == (1,2,22050)
+            assert abs(w.getnframes()/w.getframerate()-seconds) < .001
+        audio[name] = dict(bytes=len(data),sha256=sha(data),seconds=seconds)
+    portrait = (ROOT/'src/assets/art/portraits/cobra.png').read_bytes()
+    assert portrait[:8]==b'\x89PNG\r\n\x1a\n' and portrait[16:24]==(512).to_bytes(4,'big')*2
+    return dict(baseline='a1b5f023b6c66bdef919a7ddfe58859699b55614',
+        changed_runtime_files=sorted(changed),preserved_files=preserved,new_audio=audio,
+        all_32_combat_ability_rows_preserved=True,other_31_characters_preserved=True,
+        player_storage_and_server_preserved=True,all_66_old_audio_assets_preserved=True,
+        new_native_cobra_portrait=dict(size=[512,512],sha256=sha(portrait)))
 
 if __name__=='__main__':
     main()

@@ -24,6 +24,7 @@ import 'robot/titan_effects.dart';
 import 'robot/cobra_motion.dart';
 import 'robot/cobra_model.dart';
 import 'robot/cobra_effects.dart';
+import 'robot/cobra_acid.dart';
 
 /// Semantic Flet events drive native timelines, without Python frame updates.
 class GameRiveControl extends StatefulWidget {
@@ -384,6 +385,8 @@ class GameSceneClock extends ChangeNotifier {
   Map<String, dynamic> data = {};
   final player = GameActor(), enemy = GameActor()..facing = -1;
   final effects = GameEffects();
+  final cobraCorrosion = CobraCorrosion();
+  CobraAcidSurface? _pendingCobraAcid;
   void Function()? pendingBurst;
   GamePose? previousPlayer, previousEnemy;
   final SceneAudio audio;
@@ -459,6 +462,8 @@ class GameSceneClock extends ChangeNotifier {
       p.extra['cobraSweep'],
       p.extra['cobraGrowth'],
       p.extra['cobraAdvance'],
+      p.extra['cobraTension'],
+      p.extra['cobraBreath'],
       p.shield,
     );
     final cached = opponent ? _cobraEnemyRig : _cobraPlayerRig;
@@ -508,6 +513,28 @@ class GameSceneClock extends ChangeNotifier {
   }
 
   String get phase => data['phase'] as String? ?? 'idle';
+
+  void _corrode(CobraAcidSurface surface) {
+    final attacker = surface == CobraAcidSurface.player ? enemy : player;
+    cobraCorrosion.hit(
+      surface,
+      clock,
+      cobraFaceAim(attacker).dx / viewport.width,
+    );
+    if (data['sampleOnly'] != true && audio.enabled && !audio.muted) {
+      characterSounds.emit(
+        RobotAudioCue(
+          0,
+          'cobra_acid',
+          volume: .68,
+          channel: surface == CobraAcidSurface.player
+              ? 'enemy:acid'
+              : 'player:acid',
+        ),
+      );
+    }
+  }
+
   String get action => data['action'] as String? ?? 'idle';
   String get weapon => data['weapon'] as String? ?? 'plasma';
   String get enemyWeapon => data['enemyWeapon'] as String? ?? 'plasma';
@@ -635,6 +662,19 @@ class GameSceneClock extends ChangeNotifier {
         next['robot'] != data['robot'] ||
         next['arena'] != data['arena'] ||
         next['demonstration'] != data['demonstration'];
+    final beforeBattle = (data['event'] as String? ?? '').split(':').first;
+    final afterBattle = (next['event'] as String? ?? '').split(':').first;
+    if (contextChanged ||
+        next['enemy'] != data['enemy'] ||
+        next['arena'] == true &&
+            ((data['event'] as String? ?? '').contains(':') &&
+                    (next['event'] as String? ?? '').contains(':') &&
+                    beforeBattle != afterBattle ||
+                {'win', 'loss'}.contains(data['result']) &&
+                    next['result'] == 'active')) {
+      cobraCorrosion.clear();
+      _pendingCobraAcid = null;
+    }
     if (contextChanged) {
       cobraOpponentPresence =
           next['robot'] == 'cobra' && next['demonstration'] == true ? 1 : 0;
@@ -699,6 +739,21 @@ class GameSceneClock extends ChangeNotifier {
       showcase(combatAction);
     }
     if (arena) {
+      // Persistent corrosion starts only on a confirmed hit. Phase changes,
+      // dodges and repeated UI notifications cannot produce extra marks.
+      if (phase == 'impact' &&
+          isCobra &&
+          {'special', 'emp'}.contains(combatAction) &&
+          (data['damage'] as num? ?? 0) > 0) {
+        _pendingCobraAcid = CobraAcidSurface.enemy;
+      }
+      if (phase == 'reply' &&
+          data['enemy'] == 'cobra' &&
+          {'special', 'emp'}.contains(data['enemyCombatAction']) &&
+          data['dodged'] != true &&
+          (data['incoming'] as num? ?? 0) > 0) {
+        _pendingCobraAcid = CobraAcidSurface.player;
+      }
       if (phase == 'impact' || phase == 'reply' || phase == 'counter-hit') {
         final guarded = phase == 'reply' && action == 'guard';
         final damage =
@@ -741,9 +796,11 @@ class GameSceneClock extends ChangeNotifier {
     clock += dt;
     age += dt * (arena ? (data['animationSpeed'] as num? ?? 1).clamp(1, 2) : 1);
     localAge += dt;
+    cobraCorrosion.advance(clock);
     if (isCobra && !arena) {
       final show =
           demonstration ||
+          cobraCorrosion.previewActive ||
           {
                 'attack',
                 'quick',
@@ -800,7 +857,12 @@ class GameSceneClock extends ChangeNotifier {
         px += span * math.sin(patrol * .72);
       }
       if (!manualPosition && !inspecting && !reacting && !reduced)
-        player.facing = math.cos(patrol * .72) < 0 ? -1 : 1;
+        player.facing =
+            isCobra && (demonstration || cobraCorrosion.previewActive)
+            ? 1
+            : math.cos(patrol * .72) < 0
+            ? -1
+            : 1;
       if (reacting) p.emotion(action, age);
       if (localAge < 1.6 &&
           !{'attack', 'special', 'ultimate', 'guard'}.contains(localAction)) {
@@ -1200,6 +1262,10 @@ class GameSceneClock extends ChangeNotifier {
     }
     pendingBurst?.call();
     pendingBurst = null;
+    if (_pendingCobraAcid != null) {
+      _corrode(_pendingCobraAcid!);
+      _pendingCobraAcid = null;
+    }
     final autoZoom = reduced
         ? 1.0
         : arena && (phase == 'approach' || visibleShot)
@@ -1618,6 +1684,13 @@ class GameSceneClock extends ChangeNotifier {
         );
       }
     }
+    if (cobra &&
+        !arena &&
+        name == 'special' &&
+        playback.cueT < .86 &&
+        sample.t >= .86) {
+      _pendingCobraAcid = CobraAcidSurface.preview;
+    }
     playback.cueT = sample.t;
     playback.frame = frame;
   }
@@ -1814,6 +1887,8 @@ class GameSceneClock extends ChangeNotifier {
 
   @override
   void dispose() {
+    cobraCorrosion.clear();
+    _pendingCobraAcid = null;
     audio.dispose();
     super.dispose();
   }
@@ -2492,6 +2567,16 @@ class GameEffectsPainter extends CustomPainter {
       );
     }
 
+    for (final mark in scene.cobraCorrosion.marks) {
+      paintCobraAcidPuddle(
+        canvas,
+        mark,
+        size,
+        scene.floor,
+        mark.surface == CobraAcidSurface.preview ? scene.cobraOpponentScale : s,
+        scene.clock,
+      );
+    }
     // Back halves of the real serpent pass under native opponents. For a
     // Rive opponent, the matching underlay is painted beneath RiveFileWidget.
     for (final opponent in [false, true]) {
@@ -2579,6 +2664,19 @@ class GameEffectsPainter extends CustomPainter {
         scene.floor,
         reduced: scene.reduced,
         preview: !scene.arena,
+      );
+    }
+    for (final mark in scene.cobraCorrosion.marks) {
+      final attacker = mark.surface == CobraAcidSurface.player
+          ? scene.enemy
+          : scene.player;
+      paintCobraCorrosion(
+        canvas,
+        mark,
+        scene.cobraFaceAim(attacker),
+        mark.surface == CobraAcidSurface.preview ? scene.cobraOpponentScale : s,
+        scene.clock,
+        reduced: scene.reduced,
       );
     }
     // Titan's travelling fists must remain visible when they contact a native

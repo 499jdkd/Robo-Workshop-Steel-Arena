@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'game_motion.dart';
 import 'cobra_motion.dart';
+import 'cobra_acid.dart';
 import 'volt_motion.dart' show VoltFrame;
 
 /// Residual magnetic bands explain the existing two-turn movement lock after
@@ -144,20 +145,20 @@ void paintCobraEffects(
         blob,
         p
           ..style = PaintingStyle.fill
-          ..color = const Color(0xFF247F62),
+          ..color = const Color(0xFF518522),
       );
       c.drawPath(
         blob,
         p
           ..style = PaintingStyle.stroke
           ..strokeWidth = 3 * s
-          ..color = green,
+          ..color = cobraAcidColor,
       );
       c.drawOval(
         Rect.fromCenter(center: at, width: 42 * s, height: 35 * s),
         p
           ..style = PaintingStyle.fill
-          ..color = green,
+          ..color = cobraAcidColor,
       );
       c.drawOval(
         Rect.fromCenter(
@@ -179,7 +180,7 @@ void paintCobraEffects(
         c.drawCircle(
           q,
           (3.5 + i % 3) * s,
-          p..color = green.withValues(alpha: .8),
+          p..color = cobraAcidColor.withValues(alpha: .8),
         );
       }
       final expel = pulse(t, .42, .60);
@@ -187,7 +188,7 @@ void paintCobraEffects(
         line(
           from + Offset(0, side * 6) * s,
           from + Offset(25 * rig.facing, side * 16) * s,
-          green,
+          cobraAcidColor,
           4,
           expel,
         );
@@ -202,7 +203,7 @@ void paintCobraEffects(
         ),
         p
           ..style = PaintingStyle.fill
-          ..color = green.withValues(alpha: hit * .34),
+          ..color = cobraAcidColor.withValues(alpha: hit * .34),
       );
       for (var i = 0; i < (reduced ? 7 : 12); i++) {
         final a = i * 2.4, dir = Offset(math.cos(a), math.sin(a));
@@ -210,19 +211,25 @@ void paintCobraEffects(
             face +
             dir * (20 + 55 * (1 - hit)) * s +
             Offset(0, 22 * (1 - hit)) * s;
-        line(face + dir * 12 * s, q, green, 5.0 - i % 3, hit * .85);
+        line(face + dir * 12 * s, q, cobraAcidColor, 5.0 - i % 3, hit * .85);
         c.drawCircle(
           q,
           (4 + i % 3) * s,
           p
             ..style = PaintingStyle.fill
-            ..color = green.withValues(alpha: hit),
+            ..color = cobraAcidColor.withValues(alpha: hit),
         );
       }
       for (var i = 0; i < 4; i++) {
         final q =
             face + Offset(-25 + i * 17.0, 20 + (1 - hit) * (25 + i * 7)) * s;
-        line(q, q + Offset(0, 10 + 10 * (1 - hit)) * s, green, 4, hit * .8);
+        line(
+          q,
+          q + Offset(0, 10 + 10 * (1 - hit)) * s,
+          cobraAcidColor,
+          4,
+          hit * .8,
+        );
       }
       ring(
         face,
