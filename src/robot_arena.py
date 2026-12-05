@@ -349,7 +349,7 @@ def take_turn(battle, action, battle_id, expected_turn):
         lines.append("Прицел готов: следующий удар усилен")
     elif action == "dodge":
         focus -= 1
-        battle["dodge_cooldown"] = 3
+        battle["dodge_cooldown"] = 2 if robot_id == "cobra" else 3
     elif action == "special":
         focus -= 2
         battle["cooldown"] = 3
