@@ -101,7 +101,7 @@ def animated_scene(session, *, arena=False, battle=None, expanded=False, identit
     if phase not in {"idle", "approach", "flight"}:
         animation_battle["turn"] = max(0, battle.get("turn", 0) - 1)
     visible_equipment = state.loadouts.get(robot.id, [])[:2]
-    if arena and robot.id == "volt":
+    if arena and robot.id in {"volt", "titan", "cobra", "octopus"}:
         visible_equipment = [item["id"] for item in battle.get("equipment", []) if isinstance(item, dict) and "id" in item][:2]
     enemy_equipment = [item["id"] for item in battle.get("enemy_equipment", []) if isinstance(item, dict) and "id" in item][:2]
     if battle.get("kind") == "human-ranked" and battle.get("enemy_weapon"):
@@ -109,6 +109,7 @@ def animated_scene(session, *, arena=False, battle=None, expanded=False, identit
     payload = {
         "arena": arena,
         "demonstration": demonstration,
+        "showroomFinishers": demonstration,
         "expanded": expanded,
         "robot": robot.id,
         "enemy": enemy.id,
@@ -169,6 +170,8 @@ def animated_scene(session, *, arena=False, battle=None, expanded=False, identit
         "incoming": battle.get("last_incoming", 0),
         "dodged": battle.get("last_dodged", False),
         "stunned": battle.get("last_stunned", False),
+        "root": battle.get("combatants", {}).get("a", {}).get("root", 0),
+        "enemyRoot": battle.get("combatants", {}).get("b", {}).get("root", 0),
         "counter": battle.get("last_counter", 0),
         "intent": battle.get("last_intent", ""),
         "sound": session.motion_sound,

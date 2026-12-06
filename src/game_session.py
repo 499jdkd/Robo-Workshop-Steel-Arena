@@ -413,8 +413,10 @@ class GameSession:
         from robot_abilities import ABILITIES
 
         actions = {"attack", "special", "ultimate", "guard", "joy", "idle"}
-        if identity == "volt":
+        if identity in {"volt", "titan", "cobra", "octopus"}:
             actions |= {"quick", "dodge", "charge", "jump", "surprise", "anger", "dance", "inspect", "victory", "defeat"}
+        if identity == "octopus":
+            actions |= {"wave", "playful", "feed"}
         if identity not in ABILITIES or action not in actions:
             return False
         self.preview_identity, self.preview_action = identity, action

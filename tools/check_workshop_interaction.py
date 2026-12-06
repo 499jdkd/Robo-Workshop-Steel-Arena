@@ -28,12 +28,19 @@ def free_port():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build-number", type=int, required=True)
-    parser.add_argument("--robot", default="spark", choices=("spark", "volt"))
+    parser.add_argument("--robot", default="spark", choices=("spark", "volt", "titan", "cobra", "octopus"))
     parser.add_argument("--source", action="store_true", help="Use the current game source and its compiled Flutter client")
+    parser.add_argument("--tap-x", type=float, default=195,
+                        help="Screen X of the visible robot after the floor movement")
+    parser.add_argument("--tap-y", type=float, default=405,
+                        help="Screen Y of the visible robot after the floor movement")
+    parser.add_argument("--floor-x", type=float, default=90)
+    parser.add_argument("--output-dir", type=Path, help="Retain separate captures for a repeated check")
+    parser.add_argument("--initial-food", type=int, default=0, help="Synthetic food for the selected robot's feeding cost")
     args = parser.parse_args()
     game = ROOT / f"build/windows-motion-v{args.build_number}/Clicker"
     client = ROOT / "tools/game_client/build/web" if args.source else game / "_internal/client"
-    out = (ROOT / f".cache/interaction-v27/packaged-input-v{args.build_number}").resolve()
+    out = (args.output_dir or ROOT / f".cache/interaction-v27/packaged-input-v{args.build_number}").resolve()
     assert out.is_relative_to((ROOT / ".cache").resolve())
     data = out / "data"
     data.mkdir(parents=True, exist_ok=True)
@@ -41,7 +48,7 @@ def main():
     now = time.time()
     sys.path.insert(0, str(ROOT / "src"))
     from gameplay import GameState
-    fixture = GameState(level=6, coin=100, food=0, robot_levels={args.robot:3},
+    fixture = GameState(level=6, coin=100, food=args.initial_food, robot_levels={args.robot:3},
                         active_robot=args.robot, egg_id="", last_active_at=now)
     save.write_text(json.dumps({"schema": 2, "device_id": "synthetic-pointer-check", "trusted": True,
         "saved_at": now, "state": fixture.to_dict()}), encoding="utf-8")
@@ -52,7 +59,7 @@ def main():
                HTTP_PROXY="http://127.0.0.1:9", HTTPS_PROXY="http://127.0.0.1:9", NO_PROXY="127.0.0.1,localhost")
     log = (out / "server.log").open("w", encoding="utf-8")
     command = [sys._base_executable, "-c",
-        "import site,sys,runpy;site.addsitedir(sys.argv[1]);p=sys.argv[2];sys.argv=sys.argv[2:];runpy.run_path(p,run_name='__main__')",
+        "import site,sys,runpy;site.addsitedir(sys.argv[1]);sys.path.insert(0,sys.argv[1]);p=sys.argv[2];sys.argv=sys.argv[2:];runpy.run_path(p,run_name='__main__')",
         str(Path(sys.prefix) / "Lib/site-packages"), str(ROOT / "tools/windows_game.py")] if args.source else [str(game / "Clicker.exe")]
     worker = subprocess.Popen([*command, "--serve", str(port)], env=env,
                               stdout=log, stderr=log, creationflags=subprocess.CREATE_NO_WINDOW)
@@ -115,16 +122,16 @@ def main():
                 call("Input.dispatchMouseEvent", {"type":"mouseReleased","x":x,"y":y,"button":"left","clickCount":1})
             screenshot("before")
             baseline = state()
-            click(90,450)
+            click(args.floor_x,450)
             time.sleep(1.6)
             assert state()["manual_taps"] == baseline["manual_taps"], "Floor tap awarded resources"
             screenshot("moved")
-            click(195,405,hold=.9)
+            click(args.tap_x,args.tap_y,hold=.9)
             time.sleep(.3)
             assert state()["manual_taps"] == baseline["manual_taps"], "Long press awarded resources"
-            time.sleep(1.8)
+            time.sleep(6.1 if args.robot == 'octopus' else 5.6 if args.robot == 'cobra' else 1.8)
             for _ in range(5):
-                click(195,405)
+                click(args.tap_x,args.tap_y)
             for _ in range(60):
                 if state()["manual_taps"] == baseline["manual_taps"] + 5:
                     break
@@ -143,6 +150,9 @@ def main():
             report = {"build":args.build_number,"main_packaged_game":not args.source,"main_game_source":args.source,"robot":args.robot,
                 "client":"Current main-game worker and compiled Flutter client, Chrome headless" if args.source else "Windows EXE worker and bundled Flutter/Rive client, Chrome headless",
                 "floor_awards":0,"long_press_awards":0,"rapid_robot_taps":5,
+                "robot_tap_screen_x":args.tap_x,
+                "robot_tap_screen_y":args.tap_y,
+                "initial_food":args.initial_food,
                 "recorded_taps":after["manual_taps"]-baseline["manual_taps"],
                 "coins_from_taps":manual_coins,"passive_coins_preserved":passive_coins,"automatic_feeding_preserved":True,
                 "isolated_data":str(data),"real_player_save_opened":False,"android_device":False}

@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'package:flet/flet.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:rive/rive.dart' as rive;
 
@@ -18,6 +18,18 @@ import 'robot/signature_motion.dart';
 import 'robot/scene_loading.dart';
 import 'robot/volt_motion.dart';
 import 'robot/volt_model.dart';
+import 'robot/titan_model.dart';
+import 'robot/titan_motion.dart';
+import 'robot/titan_effects.dart';
+import 'robot/cobra_motion.dart';
+import 'robot/cobra_model.dart';
+import 'robot/cobra_effects.dart';
+import 'robot/cobra_acid.dart';
+import 'robot/octopus_motion.dart';
+import 'robot/octopus_model.dart';
+import 'robot/octopus_effects.dart';
+import 'robot/showroom_finish.dart';
+import 'robot/showroom_target.dart';
 
 /// Semantic Flet events drive native timelines, without Python frame updates.
 class GameRiveControl extends StatefulWidget {
@@ -104,13 +116,24 @@ class _GameRiveControlState extends State<GameRiveControl>
   }
 
   Widget nativeVolt(BuildContext context, Map<String, dynamic> data) {
-    if (!nativeSelected) {
+    if (!nativeSelected || nativeVoltScene?.data['robot'] != data['robot']) {
+      if (nativeSelected) dropNativeVolt();
       dropRive();
       reportedScene = '';
       nativeSelected = true;
       nativeVoltScene = GameSceneClock();
       final watch = Stopwatch()..start();
-      warmVoltModel();
+      if (data['robot'] == 'octopus') {
+        warmOctopusModel();
+        warmTitanModel();
+      } else if (data['robot'] == 'cobra') {
+        warmCobraModel();
+        warmTitanModel();
+      } else if (data['robot'] == 'titan') {
+        warmTitanModel();
+      } else {
+        warmVoltModel();
+      }
       modelWarmMs = watch.elapsedMicroseconds / 1000;
     }
     final scene = nativeVoltScene!;
@@ -123,7 +146,8 @@ class _GameRiveControlState extends State<GameRiveControl>
     scene.suspended = !appActive;
     if (data['sound'] != false) scene.audio.configure(widget.control.backend);
     syncNativeTicker();
-    final sceneKey = 'native-volt|${data['expanded']}|${data['demonstration']}';
+    final sceneKey =
+        'native-${data['robot']}|${data['expanded']}|${data['demonstration']}';
     return LayoutControl(
       control: widget.control,
       child: LayoutBuilder(
@@ -157,7 +181,7 @@ class _GameRiveControlState extends State<GameRiveControl>
               reportedScene = sceneKey;
               widget.control.triggerEvent('ready', {
                 'data': {
-                  'robot': 'volt',
+                  'robot': data['robot'],
                   'enemy': '',
                   'renderer': 'flutter',
                   'model_renderer': 'flutter-canvas-articulated',
@@ -236,6 +260,10 @@ class _GameRiveControlState extends State<GameRiveControl>
   void didHaveMemoryPressure() {
     clearIdleRigCache();
     clearVoltModelCaches();
+    clearTitanModelCaches();
+    clearCobraModelCaches();
+    clearOctopusModelCaches();
+    clearShowroomTargetCaches();
   }
 
   @override
@@ -243,7 +271,8 @@ class _GameRiveControlState extends State<GameRiveControl>
     final data =
         jsonDecode(widget.control.getString('payload', '{}')!)
             as Map<String, dynamic>;
-    if (data['robot'] == 'volt' && data['arena'] != true)
+    if ({'volt', 'titan', 'cobra', 'octopus'}.contains(data['robot']) &&
+        data['arena'] != true)
       return nativeVolt(context, data);
     if (nativeSelected) {
       dropNativeVolt();
@@ -290,7 +319,13 @@ class _GameRiveControlState extends State<GameRiveControl>
                   'robot': data['robot'],
                   'enemy': data['arena'] == true ? data['enemy'] : '',
                   'renderer': renderer,
-                  'model_renderer': data['robot'] == 'volt'
+                  'model_renderer':
+                      {
+                        'volt',
+                        'titan',
+                        'cobra',
+                        'octopus',
+                      }.contains(data['robot'])
                       ? 'flutter-canvas-articulated'
                       : 'rive-artboard',
                   'rig_load_ms': loadWatch.elapsedMicroseconds / 1000,
@@ -365,6 +400,9 @@ class GameSceneClock extends ChangeNotifier {
   Map<String, dynamic> data = {};
   final player = GameActor(), enemy = GameActor()..facing = -1;
   final effects = GameEffects();
+  final cobraCorrosion = CobraCorrosion();
+  final showroom = ShowroomFinishState();
+  CobraAcidSurface? _pendingCobraAcid;
   void Function()? pendingBurst;
   GamePose? previousPlayer, previousEnemy;
   final SceneAudio audio;
@@ -376,6 +414,17 @@ class GameSceneClock extends ChangeNotifier {
   VoltFrame? get playerVoltFrame => _voltPlayer.frame;
   VoltFrame? get enemyVoltFrame => _voltEnemy.frame;
   bool get isVolt => data['robot'] == 'volt';
+  bool get isTitan => data['robot'] == 'titan';
+  bool get isCobra => data['robot'] == 'cobra';
+  bool get isOctopus => data['robot'] == 'octopus';
+  bool get isArticulated => isVolt || isTitan || isCobra || isOctopus;
+  Map<String, double> get articulatedActionSeconds => isOctopus
+      ? octopusActionSeconds
+      : isCobra
+      ? cobraActionSeconds
+      : isTitan
+      ? titanActionSeconds
+      : voltActionSeconds;
   double? _voltOutcomeAt;
   Size viewport = const Size(390, 294);
   double clock = 0, age = 0, zoom = 1, zoomTarget = 1, patrol = 0;
@@ -388,46 +437,287 @@ class GameSceneClock extends ChangeNotifier {
   bool reduced = false, suspended = false, inspecting = false, hidden = false;
   bool get arena => data['arena'] == true;
   bool get demonstration => data['demonstration'] == true;
+  bool get showroomEnabled =>
+      !arena && demonstration && data['showroomFinishers'] == true;
+  double get showroomTargetScale =>
+      math.min(scale * .78, viewport.width * .28 / 360);
+  Offset get showroomTargetOrigin =>
+      Offset(viewport.width * .82, floor - 126 * showroomTargetScale);
+  Offset get showroomAim =>
+      showroomTargetOrigin + Offset(0, -10) * showroomTargetScale;
+  Offset get showroomHead =>
+      showroomTargetOrigin + Offset(0, -117) * showroomTargetScale;
   bool get expanded => data['expanded'] == true;
+  double cobraOpponentPresence = 0;
+  double octopusOpponentPresence = 0;
+  bool get octopusOpponentVisible =>
+      isOctopus && !arena && octopusOpponentPresence > .005;
+  Offset octopusAim(GameActor actor) => arena
+      ? target(identical(actor, player) ? enemy : player)
+      : showroomEnabled
+      ? showroomAim
+      : Offset(viewport.width * .82, floor - 130 * cobraOpponentScale);
+  Object? _octopusPlayerKey, _octopusEnemyKey;
+  OctopusRig? _octopusPlayerRig, _octopusEnemyRig;
+  OctopusRig octopusRig(GameActor actor) {
+    final opponent = identical(actor, enemy),
+        p = actor.pose,
+        aim = octopusAim(actor);
+    final key = (
+      clock,
+      actor.center,
+      actor.facing,
+      p.y,
+      aim,
+      scale,
+      p.extra['octAdvance'],
+      p.extra['octCrown'],
+      p.extra['octGuard'],
+      p.extra['octStrike'],
+      p.extra['octCut'],
+      p.extra['octGait'],
+      p.extra['octCurl'],
+      p.extra['octGesture'],
+      p.extra['octBreath'],
+      p.extra['octPower'],
+      p.extra['octQuick0'],
+      p.extra['octQuick1'],
+      p.extra['octQuick2'],
+      p.extra['octDance'],
+      p.extra['octWindup'],
+      p.extra['octAnchor'],
+      p.extra['octRotor'],
+      p.extra['octScissor'],
+      p.extra['octPress'],
+      p.extra['octGuardRecoil'],
+      p.extra['octCombo0'],
+      p.extra['octCombo1'],
+      p.extra['octCombo2'],
+      p.extra['octCombo3'],
+      p.extra['octCombo4'],
+      p.extra['octCombo5'],
+      p.extra['octCombo6'],
+      p.extra['octCombo7'],
+    );
+    final cached = opponent ? _octopusEnemyRig : _octopusPlayerRig;
+    if (cached != null &&
+        key == (opponent ? _octopusEnemyKey : _octopusPlayerKey))
+      return cached;
+    final rig = sampleOctopusRig(
+      p,
+      Offset(actor.center, floor + (p.y - 126) * scale),
+      aim,
+      scale,
+      actor.facing,
+      clock: clock,
+    );
+    if (opponent) {
+      _octopusEnemyKey = key;
+      _octopusEnemyRig = rig;
+    } else {
+      _octopusPlayerKey = key;
+      _octopusPlayerRig = rig;
+    }
+    return rig;
+  }
+
+  bool get cobraOpponentVisible =>
+      isCobra && !arena && cobraOpponentPresence > .005;
+  double get cobraOpponentScale =>
+      showroomEnabled ? showroomTargetScale : scale * .78;
+  Offset get cobraPreviewTarget => showroomEnabled
+      ? showroomAim
+      : Offset(viewport.width * .82, floor - 130 * cobraOpponentScale);
+  Object? _cobraPlayerKey, _cobraEnemyKey;
+  CobraRig? _cobraPlayerRig, _cobraEnemyRig;
+  CobraRig cobraRig(GameActor actor) {
+    final opponent = identical(actor, enemy);
+    final victim = opponent ? player : enemy;
+    final aim = arena
+        ? target(victim)
+        : cobraOpponentVisible
+        ? cobraPreviewTarget
+        : Offset(viewport.width * .87, floor - 130 * scale);
+    final radius = arena
+        ? (data[opponent ? 'robot' : 'enemy'] == 'titan' ? 94.0 : 74.0)
+        : cobraOpponentVisible
+        ? 94 * .78
+        : 74.0;
+    // Underlay, foreground, effects and hit testing share the same articulated
+    // spine. Keep one sample per actor and geometry state, including relayouts
+    // and pose changes that can arrive without advancing the clock.
+    final p = actor.pose;
+    final key = (
+      clock,
+      actor.center,
+      p.y,
+      p.head,
+      actor.facing,
+      aim,
+      scale,
+      radius,
+      p.extra['cobraWrap'],
+      p.extra['cobraPressure'],
+      p.extra['cobraCoil'],
+      p.extra['cobraLunge'],
+      p.extra['cobraWhip'],
+      p.extra['cobraGait'],
+      p.extra['cobraSweep'],
+      p.extra['cobraGrowth'],
+      p.extra['cobraAdvance'],
+      p.extra['cobraTension'],
+      p.extra['cobraBreath'],
+      p.shield,
+    );
+    final cached = opponent ? _cobraEnemyRig : _cobraPlayerRig;
+    if (cached != null && key == (opponent ? _cobraEnemyKey : _cobraPlayerKey))
+      return cached;
+    final rig = sampleCobraRig(
+      actor.pose,
+      Offset(actor.center, floor + (actor.pose.y - 126) * scale),
+      aim,
+      scale,
+      actor.facing,
+      clock: clock,
+      targetRadius: radius,
+    );
+    if (opponent) {
+      _cobraEnemyKey = key;
+      _cobraEnemyRig = rig;
+    } else {
+      _cobraPlayerKey = key;
+      _cobraPlayerRig = rig;
+    }
+    return rig;
+  }
+
+  Offset cobraAim(GameActor actor) => arena
+      ? target(identical(actor, player) ? enemy : player)
+      : cobraOpponentVisible
+      ? cobraPreviewTarget
+      : Offset(viewport.width * .87, floor - 130 * scale);
+  Offset cobraFaceAim(GameActor actor) {
+    if (showroomEnabled) return showroomHead;
+    if (!arena)
+      return cobraPreviewTarget + Offset(0, -108 * cobraOpponentScale);
+    final victim = identical(actor, player) ? enemy : player;
+    final id = data[identical(victim, player) ? 'robot' : 'enemy'];
+    if (id == 'octopus') return octopusRig(victim).face;
+    if (id == 'cobra') return cobraRig(victim).head;
+    final profile = robotProfiles[id];
+    final y = id == 'titan'
+        ? -112.0
+        : id == 'volt'
+        ? -85.0
+        : (profile?['headY'] as num? ?? -100).toDouble();
+    final x = (profile?['headX'] as num? ?? 0).toDouble();
+    return Offset(
+      victim.center + x * scale * victim.facing,
+      floor + (victim.pose.y - 126 + y) * scale,
+    );
+  }
+
   String get phase => data['phase'] as String? ?? 'idle';
+
+  void _corrode(CobraAcidSurface surface) {
+    final attacker = surface == CobraAcidSurface.player ? enemy : player;
+    cobraCorrosion.hit(
+      surface,
+      clock,
+      cobraFaceAim(attacker).dx / viewport.width,
+    );
+    if (data['sampleOnly'] != true && audio.enabled && !audio.muted) {
+      characterSounds.emit(
+        RobotAudioCue(
+          0,
+          'cobra_acid',
+          volume: .68,
+          channel: surface == CobraAcidSurface.player
+              ? 'enemy:acid'
+              : 'player:acid',
+        ),
+      );
+    }
+  }
+
   String get action => data['action'] as String? ?? 'idle';
   String get weapon => data['weapon'] as String? ?? 'plasma';
   String get enemyWeapon => data['enemyWeapon'] as String? ?? 'plasma';
-  double get scale => math.min(
-    viewport.height *
-        (arena ? .64 : .68) /
-        330 *
-        (signatureVisible &&
-                {'falcon', 'phoenix', 'storm', 'volt'}.contains(signatureId)
-            ? 1 - .16 * math.sin(signatureT * math.pi)
-            : 1),
-    // Reserve the complete 420px artboard, including deployed long weapons,
-    // instead of fitting only the 240px chassis and cropping its extremities.
-    viewport.width *
-        (arena
-            ? .42
-            : demonstration
-            ? .72
-            : .80) /
-        420,
-  );
+  double get scale =>
+      math.min(
+        viewport.height *
+            (arena ? .64 : .68) /
+            330 *
+            (signatureVisible &&
+                    {'falcon', 'phoenix', 'storm', 'volt'}.contains(signatureId)
+                ? 1 - .16 * math.sin(signatureT * math.pi)
+                : 1),
+        // Reserve the complete 420px artboard, including deployed long weapons,
+        // instead of fitting only the 240px chassis and cropping its extremities.
+        viewport.width *
+            (arena
+                ? .42
+                : demonstration
+                ? .72
+                : .80) /
+            (isOctopus || arena && data['enemy'] == 'octopus' ? 560 : 420),
+      ) *
+      (isCobra && !arena
+          ? 1 - .2 * cobraOpponentPresence
+          : isOctopus && !arena
+          ? 1 - .18 * octopusOpponentPresence
+          : showroomEnabled
+          ? .82
+          : 1);
   double get floor => viewport.height * (arena ? .84 : .86);
-  bool get playerShot =>
-      (!arena && localAction == 'attack' && localAge >= .4 && localAge < 1.3) ||
-      ({'flight', 'counter-flight'}.contains(phase) &&
-          {'attack', 'special'}.contains(action)) ||
-      phase == 'counter-flight';
+  bool get playerShot => (!arena && (isCobra || isOctopus)
+      ? player.pose.weapon.isNotEmpty &&
+            {'attack', 'quick'}.contains(localAction) &&
+            (playerVoltFrame?.t ?? 0) >=
+                ((isOctopus ? octopusReleases : cobraReleases)[localAction] ??
+                    1) &&
+            (playerVoltFrame?.t ?? 0) < .9
+      : (!arena &&
+                localAction == 'attack' &&
+                localAge >= .4 &&
+                localAge < 1.3) ||
+            ({'flight', 'counter-flight'}.contains(phase) &&
+                {'attack', 'special'}.contains(action)) ||
+            phase == 'counter-flight');
   bool get enemyShot =>
       phase == 'enemy-flight' &&
       {'attack', 'special'}.contains(data['enemyAction'] ?? 'attack') &&
       data['stunned'] != true &&
       data['intent'] != 'windup';
-  String get activeWeapon => enemyShot ? enemyWeapon : weapon;
+  String get activeWeapon {
+    final actor = enemyShot ? enemy : player;
+    if ({'cobra', 'octopus'}.contains(data[enemyShot ? 'enemy' : 'robot']) &&
+        actor.pose.weapon.isNotEmpty)
+      return actor.pose.weapon;
+    return enemyShot ? enemyWeapon : weapon;
+  }
+
   bool get visibleShot =>
+      !({'cobra', 'octopus'}.contains(data[enemyShot ? 'enemy' : 'robot']) &&
+          ((enemyShot ? enemy : player).pose.weapon.isEmpty ||
+              {'special', 'ultimate', 'emp'}.contains(activeCombatAction))) &&
       (playerShot || enemyShot) &&
       !{'shield', 'charge', 'dodge'}.contains(activeWeapon);
   double get progress => !arena
-      ? unit((localAge - .4) / .9)
+      ? ((isCobra || isOctopus) && {'attack', 'quick'}.contains(localAction)
+            ? unit(
+                ((playerVoltFrame?.t ?? 0) -
+                        ((isOctopus
+                                ? octopusReleases
+                                : cobraReleases)[localAction] ??
+                            .28)) /
+                    (.9 -
+                        ((isOctopus
+                                ? octopusReleases
+                                : cobraReleases)[localAction] ??
+                            .28)),
+              )
+            : unit((localAge - .4) / .9))
       : unit(
           age /
               (phase == 'counter-flight'
@@ -448,7 +738,8 @@ class GameSceneClock extends ChangeNotifier {
             (enemyShot &&
                 {'special', 'ultimate'}.contains(data['enemyCombatAction']))
       : {'special', 'ultimate'}.contains(localAction) &&
-            localAge < (isVolt ? voltActionSeconds[localAction]! : 2.25);
+            localAge <
+                (isArticulated ? articulatedActionSeconds[localAction]! : 2.25);
   bool get ultimate => activeCombatAction == 'ultimate';
   String get signatureId =>
       data[enemyShot ? 'enemy' : 'robot'] as String? ?? 'spark';
@@ -471,9 +762,19 @@ class GameSceneClock extends ChangeNotifier {
       ? Offset.zero
       : Offset(
           math.sin(age * 103) * (ultimate ? 12 : 6) * impact +
-              math.sin(clock * 91) * 3.5 * voltCamera,
+              math.sin(clock * 91) *
+                  (playerVoltFrame?.action == 'ultimate' ||
+                          enemyVoltFrame?.action == 'ultimate'
+                      ? 5.8
+                      : 3.5) *
+                  voltCamera,
           math.cos(age * 137) * (ultimate ? 7 : 3) * impact +
-              math.cos(clock * 113) * 2 * voltCamera,
+              math.cos(clock * 113) *
+                  (playerVoltFrame?.action == 'ultimate' ||
+                          enemyVoltFrame?.action == 'ultimate'
+                      ? 3.5
+                      : 2) *
+                  voltCamera,
         );
 
   void update(Map<String, dynamic> next) {
@@ -481,7 +782,24 @@ class GameSceneClock extends ChangeNotifier {
         next['robot'] != data['robot'] ||
         next['arena'] != data['arena'] ||
         next['demonstration'] != data['demonstration'];
+    final beforeBattle = (data['event'] as String? ?? '').split(':').first;
+    final afterBattle = (next['event'] as String? ?? '').split(':').first;
+    if (contextChanged ||
+        next['enemy'] != data['enemy'] ||
+        next['arena'] == true &&
+            ((data['event'] as String? ?? '').contains(':') &&
+                    (next['event'] as String? ?? '').contains(':') &&
+                    beforeBattle != afterBattle ||
+                {'win', 'loss'}.contains(data['result']) &&
+                    next['result'] == 'active')) {
+      cobraCorrosion.clear();
+      _pendingCobraAcid = null;
+    }
     if (contextChanged) {
+      octopusOpponentPresence =
+          next['robot'] == 'octopus' && next['demonstration'] == true ? 1 : 0;
+      cobraOpponentPresence =
+          next['robot'] == 'cobra' && next['demonstration'] == true ? 1 : 0;
       patrol = 0;
       zoom = zoomTarget = 1;
       pan = Offset.zero;
@@ -501,6 +819,7 @@ class GameSceneClock extends ChangeNotifier {
       _voltPlayer.reset();
       _voltEnemy.reset();
       _voltOutcomeAt = null;
+      showroom.clear();
       player.facing = 1;
       effects.particles.clear();
     }
@@ -514,10 +833,15 @@ class GameSceneClock extends ChangeNotifier {
         next['action'] == 'joy';
     final keepReaction =
         !contextChanged &&
+        !(next['demonstration'] == true && next['showroomFinishers'] == true) &&
         !arena &&
         previousAction == next['action'] &&
         age < .5;
     data = next;
+    if (showroomEnabled)
+      warmShowroomTarget();
+    else
+      showroom.clear();
     if (next['result'] != 'win' && next['result'] != 'loss')
       _voltOutcomeAt = null;
     if (keepFeeding) data['action'] = 'feed';
@@ -529,19 +853,35 @@ class GameSceneClock extends ChangeNotifier {
     previousEnemy = contextChanged ? null : enemy.pose;
     age = 0;
     final tapEcho =
-        isVolt &&
+        isArticulated &&
         !arena &&
         !demonstration &&
         combatAction == 'joy' &&
         localAction.isNotEmpty &&
-        localAge < (voltActionSeconds[localAction] ?? 0);
+        localAge < (articulatedActionSeconds[localAction] ?? 0);
     if (!arena &&
         !tapEcho &&
         ({'attack', 'special', 'ultimate', 'guard'}.contains(combatAction) ||
-            isVolt && voltActionSeconds.containsKey(combatAction))) {
+            isArticulated &&
+                articulatedActionSeconds.containsKey(combatAction))) {
       showcase(combatAction);
     }
     if (arena) {
+      // Persistent corrosion starts only on a confirmed hit. Phase changes,
+      // dodges and repeated UI notifications cannot produce extra marks.
+      if (phase == 'impact' &&
+          isCobra &&
+          {'special', 'emp'}.contains(combatAction) &&
+          (data['damage'] as num? ?? 0) > 0) {
+        _pendingCobraAcid = CobraAcidSurface.enemy;
+      }
+      if (phase == 'reply' &&
+          data['enemy'] == 'cobra' &&
+          {'special', 'emp'}.contains(data['enemyCombatAction']) &&
+          data['dodged'] != true &&
+          (data['incoming'] as num? ?? 0) > 0) {
+        _pendingCobraAcid = CobraAcidSurface.player;
+      }
       if (phase == 'impact' || phase == 'reply' || phase == 'counter-hit') {
         final guarded = phase == 'reply' && action == 'guard';
         final damage =
@@ -584,6 +924,49 @@ class GameSceneClock extends ChangeNotifier {
     clock += dt;
     age += dt * (arena ? (data['animationSpeed'] as num? ?? 1).clamp(1, 2) : 1);
     localAge += dt;
+    if (showroomEnabled) {
+      for (final cue in showroom.pollCues(clock)) {
+        if (data['sampleOnly'] != true && audio.enabled && !audio.muted) {
+          characterSounds.emit(
+            RobotAudioCue(0, cue, channel: 'showroom:target'),
+          );
+        }
+      }
+    } else {
+      showroom.clear();
+    }
+    cobraCorrosion.advance(clock);
+    if (isOctopus && !arena) {
+      final show =
+          demonstration ||
+          {
+                'attack',
+                'quick',
+                'special',
+                'ultimate',
+                'playful',
+              }.contains(localAction) &&
+              localAge < (octopusActionSeconds[localAction] ?? 0);
+      octopusOpponentPresence +=
+          ((show ? 1.0 : 0.0) - octopusOpponentPresence) *
+          (1 - math.exp(-12 * dt));
+    }
+    if (isCobra && !arena) {
+      final show =
+          demonstration ||
+          cobraCorrosion.previewActive ||
+          {
+                'attack',
+                'quick',
+                'special',
+                'ultimate',
+                'playful',
+              }.contains(localAction) &&
+              localAge < (cobraActionSeconds[localAction] ?? 0);
+      cobraOpponentPresence +=
+          ((show ? 1.0 : 0.0) - cobraOpponentPresence) *
+          (1 - math.exp(-12 * dt));
+    }
     walkAge += dt;
     effects.limit = reduced
         ? 0
@@ -600,8 +983,13 @@ class GameSceneClock extends ChangeNotifier {
     if (!arena) {
       final reacting =
           (age < (action == 'feed' ? 1.7 : .95) && action != 'idle') ||
-          localAge < 2.25 ||
-          (isVolt && localAction == 'defeat');
+          localAge <
+              (isOctopus
+                  ? octopusActionSeconds[localAction] ?? 2.25
+                  : isCobra
+                  ? cobraActionSeconds[localAction] ?? 2.25
+                  : 2.25) ||
+          (isArticulated && localAction == 'defeat');
       final id = data['robot'];
       final role = robotProfiles[id]?['class'];
       final speed = role == 'tank'
@@ -622,12 +1010,20 @@ class GameSceneClock extends ChangeNotifier {
             (walkFrom +
                 (walkTarget - walkFrom) * smooth(walkAge / walkDuration));
       } else if (demonstration) {
-        px = viewport.width * .4;
+        px =
+            viewport.width *
+            (isCobra || isOctopus || showroomEnabled ? .32 : .4);
       } else {
         px += span * math.sin(patrol * .72);
       }
       if (!manualPosition && !inspecting && !reacting && !reduced)
-        player.facing = math.cos(patrol * .72) < 0 ? -1 : 1;
+        player.facing =
+            isCobra && (demonstration || cobraCorrosion.previewActive) ||
+                isOctopus && (demonstration || octopusOpponentVisible)
+            ? 1
+            : math.cos(patrol * .72) < 0
+            ? -1
+            : 1;
       if (reacting) p.emotion(action, age);
       if (localAge < 1.6 &&
           !{'attack', 'special', 'ultimate', 'guard'}.contains(localAction)) {
@@ -697,12 +1093,12 @@ class GameSceneClock extends ChangeNotifier {
           p.x -= 14 * math.sin(age * 32);
           p.foreR += .18 * math.sin(age * 32);
         }
-        if (!isVolt && (weapon == 'fist' || weapon == 'sword'))
+        if (!isArticulated && (weapon == 'fist' || weapon == 'sword'))
           px += math.max(0, ex - px - 185 * s) * smooth(age / .55);
         e.emotion('fear', age);
       }
       if (phase == 'impact') {
-        if (!isVolt && (weapon == 'fist' || weapon == 'sword'))
+        if (!isArticulated && (weapon == 'fist' || weapon == 'sword'))
           px += math.max(0, ex - px - 185 * s) * (1 - smooth(age / .45));
         if ({'attack', 'special'}.contains(action)) p.fire(weapon, .95 + age);
         if ((data['damage'] as num? ?? 0) > 0)
@@ -715,7 +1111,7 @@ class GameSceneClock extends ChangeNotifier {
       }
       if (enemyShot) {
         e.fire(enemyWeapon, age);
-        if (data['enemy'] != 'volt' &&
+        if (!{'volt', 'titan', 'cobra', 'octopus'}.contains(data['enemy']) &&
             (enemyWeapon == 'fist' || enemyWeapon == 'sword'))
           ex -= math.max(0, ex - px - 185 * s) * smooth(age / .55);
         if (action == 'guard') {
@@ -743,7 +1139,7 @@ class GameSceneClock extends ChangeNotifier {
         e.emotion('anger', age);
       }
       if (phase == 'reply') {
-        if (data['enemy'] != 'volt' &&
+        if (!{'volt', 'titan', 'cobra', 'octopus'}.contains(data['enemy']) &&
             (enemyWeapon == 'fist' || enemyWeapon == 'sword'))
           ex -= math.max(0, ex - px - 185 * s) * (1 - smooth(age / .45));
         if ((data['incoming'] as num? ?? 0) > 0)
@@ -769,9 +1165,10 @@ class GameSceneClock extends ChangeNotifier {
         !{'impact', 'reply', 'counter-hit'}.contains(phase) &&
         age < .14) {
       final blend = smooth(age / .14);
-      if (previousPlayer != null && !isVolt)
+      if (previousPlayer != null && !isArticulated)
         p.blendFrom(previousPlayer!, blend);
-      if (previousEnemy != null && data['enemy'] != 'volt')
+      if (previousEnemy != null &&
+          !{'volt', 'titan', 'cobra', 'octopus'}.contains(data['enemy']))
         e.blendFrom(previousEnemy!, blend);
     }
     if (!arena) {
@@ -782,10 +1179,62 @@ class GameSceneClock extends ChangeNotifier {
         p.armR = -.85;
       }
     }
-    final edge = 210 * s + (arena ? viewport.width * .055 : 8);
-    double inside(double x) => viewport.width > 2 * edge
-        ? x.clamp(edge, viewport.width - edge)
-        : viewport.width / 2;
+    double inside(double x, GameActor actor, bool volt, List gear) {
+      if (data[identical(actor, player) ? 'robot' : 'enemy'] == 'octopus') {
+        final gait = actor.pose.extra['octGait'] ?? .2;
+        final extent =
+            (290 - 65 * unit((gait - .2) / .8) - 35 * unit((gait - 1) / .2)) *
+                s +
+            8;
+        return viewport.width > 2 * extent
+            ? x.clamp(extent, viewport.width - extent)
+            : viewport.width / 2;
+      }
+      if (!volt) {
+        final edge = 210 * s + (arena ? viewport.width * .055 : 8);
+        return viewport.width > 2 * edge
+            ? x.clamp(edge, viewport.width - edge)
+            : viewport.width / 2;
+      }
+      if (data[identical(actor, player) ? 'robot' : 'enemy'] == 'cobra') {
+        final coil = actor.pose.extra['cobraCoil'] ?? 0;
+        final headX = 75 - 140 * coil;
+        final hood =
+            (24 + 81 * (.8 + .9 * (actor.pose.extra['cobraHood'] ?? .65))) *
+                (1 + (actor.pose.extra['cobraGrowth'] ?? 0)) +
+            16;
+        final body = 195 - 110 * coil;
+        final left = math.max(body, hood - headX * actor.facing) * s + 8;
+        final right = math.max(body, hood + headX * actor.facing) * s + 8;
+        return viewport.width > left + right
+            ? x.clamp(left, viewport.width - right)
+            : viewport.width / 2;
+      }
+      // Volt's compact built-in emitter does not occupy the generic 420px
+      // weapon envelope. That envelope erased almost the entire dodge on a
+      // portrait phone. Reserve extra space only in front of mounted gear.
+      final front = gear.isEmpty ? 140.0 : 210.0;
+      final titan =
+          data[identical(actor, player) ? 'robot' : 'enemy'] == 'titan';
+      if (titan) {
+        final fist = titanFist(actor.pose, Offset.zero, 1, actor.facing, false);
+        final frontExtent = math.max(
+          166.0,
+          math.max(front, fist.dx * actor.facing + 25),
+        );
+        final leftExtent = (actor.facing < 0 ? frontExtent : 166.0) * s + 8;
+        final rightExtent = (actor.facing < 0 ? 166.0 : frontExtent) * s + 8;
+        return viewport.width > leftExtent + rightExtent
+            ? x.clamp(leftExtent, viewport.width - rightExtent)
+            : viewport.width / 2;
+      }
+      final left = (actor.facing < 0 ? front : 140.0) * s + 8;
+      final right = (actor.facing < 0 ? 140.0 : front) * s + 8;
+      return viewport.width > left + right
+          ? x.clamp(left, viewport.width - right)
+          : viewport.width / 2;
+    }
+
     void style(GameActor actor, String id) {
       final pose = actor.pose, f = pose.extra;
       final profile = robotProfiles[id] ?? robotProfiles['spark']!;
@@ -892,7 +1341,14 @@ class GameSceneClock extends ChangeNotifier {
 
     style(player, data['robot'] as String? ?? 'spark');
     if (arena) style(enemy, data['enemy'] as String? ?? 'flora');
-    if (signatureVisible && signatureId != 'volt') {
+    if ((isCobra || isOctopus) && !arena && !demonstration && !manualPosition) {
+      px =
+          px +
+          (viewport.width * .32 - px) *
+              (isOctopus ? octopusOpponentPresence : cobraOpponentPresence);
+    }
+    if (signatureVisible &&
+        !{'volt', 'titan', 'cobra', 'octopus'}.contains(signatureId)) {
       signaturePose(
         enemyShot ? e : p,
         signatureId,
@@ -900,12 +1356,50 @@ class GameSceneClock extends ChangeNotifier {
         ultimate: ultimate,
       );
     }
-    if (isVolt)
+    if (isArticulated)
       _animateVolt(player, lastPlayer, _voltPlayer, dt, opponent: false);
-    if (arena && data['enemy'] == 'volt')
+    if (arena && {'volt', 'titan', 'cobra', 'octopus'}.contains(data['enemy']))
       _animateVolt(enemy, lastEnemy, _voltEnemy, dt, opponent: true);
-    player.travel(inside(px + p.x * s * player.facing), s, dt);
-    if (arena) enemy.travel(inside(ex - e.x * s), s, dt);
+    if (arena) {
+      void squeeze(GameActor attacker, GameActor victim, String? id) {
+        if (id != 'cobra') return;
+        final pressure = attacker.pose.extra['cobraPressure'] ?? 0;
+        if (pressure <= 0) return;
+        victim.pose.bodyY += 7 * pressure;
+        victim.pose.head -= .12 * pressure;
+        victim.pose.eyeY *= 1 - .5 * pressure;
+        victim.pose.focus = math.max(victim.pose.focus, pressure);
+        victim.pose.extra['bodyscaleX'] =
+            (victim.pose.extra['bodyscaleX'] ?? 1) * (1 + .065 * pressure);
+        victim.pose.extra['bodyscaleY'] =
+            (victim.pose.extra['bodyscaleY'] ?? 1) * (1 - .085 * pressure);
+      }
+
+      squeeze(player, enemy, data['robot'] as String?);
+      squeeze(enemy, player, data['enemy'] as String?);
+    }
+    player.travel(
+      inside(
+        px + p.x * s * player.facing,
+        player,
+        isArticulated,
+        data['equipped'] as List? ?? const [],
+      ),
+      s,
+      dt,
+    );
+    if (arena) {
+      enemy.travel(
+        inside(
+          ex - e.x * s,
+          enemy,
+          {'volt', 'titan', 'cobra', 'octopus'}.contains(data['enemy']),
+          data['enemyEquipped'] as List? ?? const [],
+        ),
+        s,
+        dt,
+      );
+    }
     final modules = (data['modules'] as List? ?? const []).cast<String>();
     final equipment = (data['equipped'] as List? ?? const []).cast<String>();
     final second = equipment.length > 1 ? equipment[1] : '';
@@ -943,6 +1437,10 @@ class GameSceneClock extends ChangeNotifier {
     }
     pendingBurst?.call();
     pendingBurst = null;
+    if (_pendingCobraAcid != null) {
+      _corrode(_pendingCobraAcid!);
+      _pendingCobraAcid = null;
+    }
     final autoZoom = reduced
         ? 1.0
         : arena && (phase == 'approach' || visibleShot)
@@ -967,7 +1465,7 @@ class GameSceneClock extends ChangeNotifier {
 
   ({String action, double t, String token}) _localAudioPresentation() {
     final localToken = 'local:$_localSoundSerial';
-    if (isVolt) {
+    if (isArticulated) {
       final frame = playerVoltFrame;
       return (
         action: frame?.action ?? 'idle',
@@ -1068,8 +1566,16 @@ class GameSceneClock extends ChangeNotifier {
       // Volt has his own attack/charge timeline. His previously silent social
       // reactions share this director; feeding already has its saved-game cue.
       final ownedByDirector =
-          !isVolt ||
-          {'joy', 'anger', 'dance', 'inspect', 'move'}.contains(sample.action);
+          !isArticulated ||
+          !isTitan &&
+              !isCobra &&
+              {
+                'joy',
+                'anger',
+                'dance',
+                'inspect',
+                'move',
+              }.contains(sample.action);
       characterSounds.sample(
         slot: 'player',
         robot: data['robot'] as String? ?? 'spark',
@@ -1088,7 +1594,7 @@ class GameSceneClock extends ChangeNotifier {
       );
     for (final opponent in [false, true]) {
       final id = data[opponent ? 'enemy' : 'robot'] as String? ?? 'spark';
-      if (id == 'volt') continue;
+      if ({'volt', 'titan', 'cobra', 'octopus'}.contains(id)) continue;
       final sample = _battleAudioPresentation(opponent);
       characterSounds.sample(
         slot: opponent ? 'enemy' : 'player',
@@ -1103,10 +1609,21 @@ class GameSceneClock extends ChangeNotifier {
   }
 
   ({String action, double t}) _voltPresentation(bool opponent) {
+    final cobra = data[opponent ? 'enemy' : 'robot'] == 'cobra';
+    final titan = data[opponent ? 'enemy' : 'robot'] == 'titan';
+    final octopus = data[opponent ? 'enemy' : 'robot'] == 'octopus';
+    final actorSeconds = octopus
+        ? octopusActionSeconds
+        : cobra
+        ? cobraActionSeconds
+        : titan
+        ? titanActionSeconds
+        : voltActionSeconds;
     if (!arena) {
-      if (localAction == 'defeat' && localAge >= voltActionSeconds['defeat']!)
+      if (localAction == 'defeat' &&
+          localAge >= articulatedActionSeconds['defeat']!)
         return (action: 'defeat', t: 1.0);
-      final duration = voltActionSeconds[localAction] ?? 1.1;
+      final duration = articulatedActionSeconds[localAction] ?? 1.1;
       if (localAge < duration && localAction.isNotEmpty)
         return (action: localAction, t: unit(localAge / duration));
       if (action == 'feed' && age < 1.7)
@@ -1127,18 +1644,21 @@ class GameSceneClock extends ChangeNotifier {
       final name = (opponent ? !won : won) ? 'victory' : 'defeat';
       return (
         action: name,
-        t: unit((clock - _voltOutcomeAt!) / voltActionSeconds[name]!),
+        t: unit((clock - _voltOutcomeAt!) / actorSeconds[name]!),
       );
     }
     if (opponent) {
       final name = data['enemyCombatAction'] as String? ?? 'attack';
+      final hit = titan && {'special', 'emp'}.contains(name)
+          ? titanSkillImpact
+          : .9;
       if (phase == 'enemy-flight' && data['stunned'] != true)
         return (
           action: data['intent'] == 'windup' ? 'charge' : name,
-          t: unit(age / .72) * .9,
+          t: unit(age / .72) * hit,
         );
       if (phase == 'reply' && data['stunned'] != true)
-        return (action: name, t: .9 + .1 * unit(age / .25));
+        return (action: name, t: hit + (1 - hit) * unit(age / .25));
       return (action: 'idle', t: 0.0);
     }
     final name = phase.startsWith('counter-') ? 'attack' : combatAction;
@@ -1151,7 +1671,14 @@ class GameSceneClock extends ChangeNotifier {
       'burst': .26,
       'emp': .46,
     };
-    final release = releases[name];
+    final release = octopus
+        ? octopusReleases[name]
+        : cobra
+        ? cobraReleases[name]
+        : releases[name];
+    final hit = titan && {'special', 'emp'}.contains(name)
+        ? titanSkillImpact
+        : .9;
     final prepare =
         (data['prepareSeconds'] as num? ??
                 (name == 'ultimate'
@@ -1167,9 +1694,9 @@ class GameSceneClock extends ChangeNotifier {
       if (phase == 'approach')
         return (action: name, t: release * unit(age / prepare));
       if (phase == 'flight' || phase == 'counter-flight')
-        return (action: name, t: release + (.9 - release) * progress);
+        return (action: name, t: release + (hit - release) * progress);
       if (phase == 'impact' || phase == 'counter-hit')
-        return (action: name, t: .9 + .1 * unit(age / impactSeconds));
+        return (action: name, t: hit + (1 - hit) * unit(age / impactSeconds));
     } else if ({'guard', 'dodge', 'charge'}.contains(name)) {
       if (phase == 'approach')
         return (action: name, t: .3 * unit(age / prepare));
@@ -1189,6 +1716,9 @@ class GameSceneClock extends ChangeNotifier {
     double dt, {
     required bool opponent,
   }) {
+    final cobra = data[opponent ? 'enemy' : 'robot'] == 'cobra';
+    final titan = data[opponent ? 'enemy' : 'robot'] == 'titan';
+    final octopus = data[opponent ? 'enemy' : 'robot'] == 'octopus';
     final sample = _voltPresentation(opponent);
     final name = switch (sample.action) {
       'emp' => 'special',
@@ -1224,34 +1754,58 @@ class GameSceneClock extends ChangeNotifier {
     rest.y -= (10 + 7 * math.sin(clock * 3 + (opponent ? 1 : 0))) * suspension;
     pose.blendFrom(rest, 0);
     pose.mode = 0;
-    final rawFrame = applyVoltPose(
-      pose,
-      name,
-      sample.t,
-      equippedWeapon: mounted,
-      clock: clock,
-      guardImpact: !arena
-          ? null
-          : name == 'guard' &&
-                phase == (opponent ? 'impact' : 'reply') &&
-                data['stunned'] != true &&
-                data['intent'] != 'windup'
-          ? (0.35 +
-                        ((data[opponent ? 'damage' : 'incoming'] as num? ?? 0) /
-                            35))
-                    .clamp(0.0, 1.0) *
-                math.exp(-age * 12)
-          : 0,
-    );
-    final blendSeconds = voltBlendSeconds(name);
+    final rawFrame =
+        (octopus
+        ? applyOctopusPose
+        : cobra
+        ? applyCobraPose
+        : titan
+        ? applyTitanPose
+        : applyVoltPose)(
+          pose,
+          name,
+          sample.t,
+          equippedWeapon: mounted,
+          clock: clock,
+          guardImpact: !arena
+              ? null
+              : name == 'guard' &&
+                    phase == (opponent ? 'impact' : 'reply') &&
+                    data['stunned'] != true &&
+                    data['intent'] != 'windup'
+              ? (0.35 +
+                            ((data[opponent ? 'damage' : 'incoming'] as num? ??
+                                    0) /
+                                35))
+                        .clamp(0.0, 1.0) *
+                    math.exp(-age * 12)
+              : 0,
+        );
+    final blendSeconds = octopus
+        ? (name == 'ultimate'
+              ? .24
+              : name == 'quick'
+              ? .08
+              : .16)
+        : cobra
+        ? .15
+        : titan
+        ? (name == 'ultimate'
+              ? .24
+              : name == 'quick'
+              ? .08
+              : .14)
+        : voltBlendSeconds(name);
     final blendWeight = reduced
         ? 1.0
         : unit((clock - playback.blendAt) / blendSeconds);
     final frame = blendVoltFrame(rawFrame, playback.fromFrame, blendWeight);
     if (mounted.isNotEmpty &&
         {'attack', 'quick', 'pierce', 'burst'}.contains(sample.action)) {
-      pose.armR = -1.48 + .12 * math.sin(sample.t * math.pi * 6);
-      pose.foreR = -.08;
+      if (!titan && !cobra && !octopus) {
+        pose.armR = -1.48 + .12 * math.sin(sample.t * math.pi * 6);
+        pose.foreR = -.08;
+      }
       pose.deploy = smooth(sample.t / .15);
       pose.barrel = 18 - 9 * math.sin(sample.t * math.pi).abs();
     }
@@ -1263,25 +1817,98 @@ class GameSceneClock extends ChangeNotifier {
     pose.extra['joint8'] = pose.extra['joint8']! + travel;
     pose.extra['joint9'] = pose.extra['joint9']! - travel;
     if (!reduced && playback.from != null && blendWeight < 1)
-      blendVoltPose(pose, playback.from!, blendWeight);
+      (octopus
+          ? blendOctopusPose
+          : cobra
+          ? blendCobraPose
+          : titan
+          ? blendTitanPose
+          : blendVoltPose)(pose, playback.from!, blendWeight);
     if (!arena) voltTrackGaze(pose, gaze, weight: frame.power);
-    for (final cue in voltCuesCrossed(name, playback.cueT, sample.t)) {
+    final mountedRelease = (octopus ? octopusReleases : cobraReleases)[name];
+    if ((cobra || octopus) &&
+        mounted.isNotEmpty &&
+        {'attack', 'quick'}.contains(name) &&
+        mountedRelease != null &&
+        playback.cueT < mountedRelease &&
+        sample.t >= mountedRelease &&
+        data['sampleOnly'] != true &&
+        audio.enabled &&
+        !audio.muted) {
+      characterSounds.emit(
+        RobotAudioCue(
+          sample.t,
+          mounted,
+          channel: opponent ? 'enemy:action' : 'player:action',
+        ),
+      );
+    }
+    for (final cue
+        in (octopus
+            ? octopusCuesCrossed
+            : cobra
+            ? cobraCuesCrossed
+            : titan
+            ? titanCuesCrossed
+            : voltCuesCrossed)(name, playback.cueT, sample.t)) {
       if (data['sampleOnly'] == true) continue;
       final mountedShot =
-          cue == 'volt_pulse' &&
+          {'volt_pulse', 'titan_ram'}.contains(cue) &&
           mounted.isNotEmpty &&
           {'attack', 'quick', 'pierce', 'burst'}.contains(sample.action) &&
           SceneAudio.cueSeconds.containsKey(mounted);
-      audio.play(
-        mountedShot ? mounted : cue,
-        channel: opponent ? 'enemy:action' : 'player:action',
-      );
+      if (titan || cobra || octopus) {
+        if (audio.enabled && !audio.muted) {
+          final slot = opponent ? 'enemy' : 'player';
+          final channel = {'victory', 'defeat'}.contains(name)
+              ? 'reaction'
+              : 'action';
+          characterSounds.emit(
+            RobotAudioCue(
+              sample.t,
+              mountedShot ? mounted : cue,
+              channel: '$slot:$channel',
+            ),
+          );
+        }
+      } else {
+        audio.play(
+          mountedShot ? mounted : cue,
+          channel: opponent ? 'enemy:action' : 'player:action',
+          rate: name == 'ultimate' && cue == 'volt_storm' ? .82 : 1,
+        );
+      }
+    }
+    if (cobra &&
+        !arena &&
+        name == 'special' &&
+        playback.cueT < .86 &&
+        sample.t >= .86) {
+      _pendingCobraAcid = CobraAcidSurface.preview;
     }
     playback.cueT = sample.t;
     playback.frame = frame;
   }
 
   Offset muzzle(GameActor a, String type) {
+    if (data[identical(a, player) ? 'robot' : 'enemy'] == 'octopus') {
+      final rig = octopusRig(a),
+          reach = {'sniper', 'laser', 'ion'}.contains(type) ? 78.0 : 52.0;
+      return rig.origin + Offset((-62 + reach) * a.facing, -107) * scale;
+    }
+    if (data[identical(a, player) ? 'robot' : 'enemy'] == 'cobra') {
+      final rig = cobraRig(a);
+      final reach = {'sniper', 'laser', 'ion'}.contains(type) ? 74.0 : 47.0;
+      final angle = rig.headAngle,
+          growth = 1.0 + (a.pose.extra['cobraGrowth'] ?? 0.0);
+      return rig.socket +
+          Offset(
+                (reach * math.cos(angle) + 4 * math.sin(angle)) * a.facing,
+                reach * math.sin(angle) - 4 * math.cos(angle),
+              ) *
+              scale *
+              growth;
+    }
     final pose = a.pose;
     Offset rotate(Offset p, double r) => Offset(
       p.dx * math.cos(r) - p.dy * math.sin(r),
@@ -1292,9 +1919,10 @@ class GameSceneClock extends ChangeNotifier {
         : type == 'fist'
         ? 89.0
         : 125.0;
+    final titan = data[identical(a, player) ? 'robot' : 'enemy'] == 'titan';
     var point =
-        const Offset(89, -48) +
-        rotate(const Offset(0, 40), pose.armR) +
+        (titan ? const Offset(99, -55) : const Offset(89, -48)) +
+        rotate(Offset(0, titan ? 48 : 40), pose.armR) +
         rotate(Offset(0, length), pose.armR + pose.foreR);
     point = rotate(point, pose.rotation);
     return Offset(
@@ -1323,6 +1951,18 @@ class GameSceneClock extends ChangeNotifier {
 
   void pointAt(Offset point) {
     if (arena) return;
+    if (isCobra || isOctopus) {
+      final head = isOctopus ? octopusRig(player).face : cobraRig(player).head,
+          world = worldPoint(point);
+      gaze = Offset(
+        ((world.dx - head.dx) * player.facing / math.max(1, 12 * scale)).clamp(
+          -12,
+          12,
+        ),
+        ((world.dy - head.dy) / math.max(1, 14 * scale)).clamp(-8, 8),
+      );
+      return;
+    }
     final world = worldPoint(point), pose = player.pose;
     final profile = robotProfiles[data['robot']] ?? robotProfiles['spark']!;
     final headX = (profile['headX'] as num? ?? 0).toDouble();
@@ -1346,11 +1986,31 @@ class GameSceneClock extends ChangeNotifier {
     );
   }
 
-  bool robotAt(Offset point) => Rect.fromCenter(
-    center: target(player),
-    width: 240 * scale,
-    height: 330 * scale,
-  ).contains(worldPoint(point));
+  bool robotAt(Offset point) {
+    if (isOctopus) {
+      final rig = octopusRig(player), world = worldPoint(point);
+      return Rect.fromCenter(
+            center: rig.origin + Offset(0, -75) * scale,
+            width: 190 * scale,
+            height: 250 * scale,
+          ).contains(world) ||
+          rig.arms.any(
+            (a) => a.points.any((p) => (p - world).distance < 18 * scale),
+          );
+    }
+    if (isCobra) {
+      final rig = cobraRig(player), p = worldPoint(point);
+      return (p - rig.head).distance < 76 * scale ||
+          rig.links.any(
+            (l) => (p - l.position).distance < 25 * scale * l.radius,
+          );
+    }
+    return Rect.fromCenter(
+      center: target(player),
+      width: (isTitan ? 330 : 240) * scale,
+      height: 330 * scale,
+    ).contains(worldPoint(point));
+  }
 
   void react() {
     _localSoundSerial++;
@@ -1359,12 +2019,12 @@ class GameSceneClock extends ChangeNotifier {
     final reactions =
         data['reactions'] as List? ?? ['joy', 'surprise', 'inspect'];
     final role = robotProfiles[data['robot']]?['class'];
-    localAction = isVolt
+    localAction = isArticulated
         ? (tapBurst >= 3 ? 'anger' : _nextVoltReaction())
         : tapBurst >= 3
         ? (role == 'tank' || role == 'striker' ? 'anger' : 'dance')
         : reactions[reactionIndex++ % reactions.length] as String;
-    if (isVolt) {
+    if (isArticulated) {
       _voltPlayer.from = player.pose;
       _voltPlayer.fromFrame = _voltPlayer.frame;
       _voltPlayer.action = localAction;
@@ -1398,7 +2058,17 @@ class GameSceneClock extends ChangeNotifier {
   void moveTo(Offset point) {
     if (arena) return;
     _localSoundSerial++;
-    final edge = 210 * scale + 8;
+    final edge =
+        (isOctopus
+                ? 225
+                : isCobra
+                ? 230
+                : isArticulated &&
+                      (data['equipped'] as List? ?? const []).isEmpty
+                ? (isTitan ? 166 : 140)
+                : 210) *
+            scale +
+        8;
     final width = viewport.width;
     final x = worldPoint(point).dx.clamp(edge, math.max(edge, width - edge));
     walkFrom = player.center / width;
@@ -1419,7 +2089,29 @@ class GameSceneClock extends ChangeNotifier {
     localAction = name;
     localAge = 0;
     player.facing = 1;
-    if (isVolt) {
+    if (showroomEnabled) {
+      final normalized = switch (name) {
+        'pierce' => 'attack',
+        'burst' => 'quick',
+        'emp' => 'special',
+        _ => name,
+      };
+      final seconds = isArticulated
+          ? articulatedActionSeconds[normalized] ?? 1.4
+          : normalized == 'attack' || normalized == 'quick'
+          ? 1.4
+          : 2.25;
+      showroom.begin(
+        normalized,
+        clock,
+        showroomImpactAfter(
+          data['robot'] as String? ?? 'spark',
+          normalized,
+          seconds,
+        ),
+      );
+    }
+    if (isArticulated) {
       _voltPlayer.from = player.pose;
       _voltPlayer.fromFrame = _voltPlayer.frame;
       _voltPlayer.action = name;
@@ -1431,6 +2123,9 @@ class GameSceneClock extends ChangeNotifier {
 
   @override
   void dispose() {
+    cobraCorrosion.clear();
+    showroom.clear();
+    _pendingCobraAcid = null;
     audio.dispose();
     super.dispose();
   }
@@ -1547,7 +2242,7 @@ base class GameScenePainter extends rive.ArtboardPainter
       );
     }
     scene.advance(dt);
-    if (!scene.isVolt)
+    if (!scene.isArticulated)
       player?.advance(
         scene.player,
         dt,
@@ -1567,7 +2262,8 @@ base class GameScenePainter extends rive.ArtboardPainter
                   0]
             : robotColor(scene.data['accent']),
       );
-    if (scene.arena && scene.data['enemy'] != 'volt')
+    if (scene.arena &&
+        !{'volt', 'titan', 'cobra', 'octopus'}.contains(scene.data['enemy']))
       enemy?.advance(
         scene.enemy,
         dt,
@@ -1635,13 +2331,14 @@ base class GameScenePainter extends rive.ArtboardPainter
         scene.ultimate &&
         scene.signatureT > .3 &&
         scene.signatureT < .68;
-    if (!scene.isVolt)
+    if (!scene.isArticulated)
       draw(
         player,
         scene.player,
         opacity: disappearing && !scene.enemyShot ? .13 : 1,
       );
-    if (scene.arena && scene.data['enemy'] != 'volt')
+    if (scene.arena &&
+        !{'volt', 'titan', 'cobra', 'octopus'}.contains(scene.data['enemy']))
       draw(
         enemy,
         scene.enemy,
@@ -1741,6 +2438,11 @@ class _GameSceneViewState extends State<GameSceneView> {
           child: Stack(
             fit: StackFit.expand,
             children: [
+              if (widget.nativeScene == null &&
+                  (scene.isCobra || scene.data['enemy'] == 'cobra'))
+                IgnorePointer(
+                  child: CustomPaint(painter: _CobraBackPainter(scene)),
+                ),
               if (widget.nativeScene == null)
                 rive.RiveFileWidget(
                   file: widget.file!,
@@ -1828,6 +2530,37 @@ class _NativeVoltEffectsPainter extends GameEffectsPainter {
       WidgetsBinding.instance.addPostFrameCallback((_) => onFirstPaint());
     }
   }
+}
+
+class _CobraBackPainter extends CustomPainter {
+  _CobraBackPainter(this.scene) : super(repaint: scene);
+  final GameSceneClock scene;
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (!scene.arena) return;
+    canvas.save();
+    canvas.translate(
+      size.width * (1 - scene.zoom) / 2 + scene.pan.dx + scene.shake.dx,
+      size.height * (1 - scene.zoom) / 2 + scene.pan.dy + scene.shake.dy,
+    );
+    canvas.scale(scene.zoom);
+    for (final opponent in [false, true]) {
+      final id = scene.data[opponent ? 'enemy' : 'robot'];
+      final victim = scene.data[opponent ? 'robot' : 'enemy'];
+      if (id == 'cobra' &&
+          !{'volt', 'titan', 'cobra', 'octopus'}.contains(victim)) {
+        final actor = opponent ? scene.enemy : scene.player;
+        drawCobraBody(canvas, scene.cobraRig(actor), actor.pose, behind: true);
+        if (scene.cobraRig(actor).wrap > .2)
+          drawCobraHood(canvas, scene.cobraRig(actor), actor.pose);
+      }
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _CobraBackPainter oldDelegate) =>
+      oldDelegate.scene != scene;
 }
 
 class GameEffectsPainter extends CustomPainter {
@@ -2027,6 +2760,39 @@ class GameEffectsPainter extends CustomPainter {
         actor.center,
         scene.floor + (actor.pose.y - 126) * s,
       );
+      if ((opponent ? scene.data['enemy'] : scene.data['robot']) == 'octopus') {
+        final rig = scene.octopusRig(actor);
+        drawOctopusArms(canvas, rig, actor.pose, behind: true);
+        drawOctopusBody(
+          canvas,
+          rig,
+          actor.pose,
+          gaze: opponent ? Offset.zero : scene.gaze * .25,
+        );
+        drawOctopusMountedWeapon(canvas, rig, actor.pose);
+        return;
+      }
+      if ((opponent ? scene.data['enemy'] : scene.data['robot']) == 'cobra')
+        return;
+      if ((opponent ? scene.data['enemy'] : scene.data['robot']) == 'titan') {
+        drawTitanModel(
+          canvas,
+          actor.pose,
+          origin,
+          s,
+          actor.facing,
+          gaze: opponent ? Offset.zero : scene.gaze,
+        );
+        return;
+      }
+      paintVoltMotionEchoes(
+        canvas,
+        frame,
+        origin,
+        s,
+        facing: actor.facing,
+        reduced: scene.reduced,
+      );
       drawVoltModel(
         canvas,
         actor.pose,
@@ -2041,21 +2807,211 @@ class GameEffectsPainter extends CustomPainter {
         voltAnchors(actor.pose, origin, s, facing: actor.facing),
         scene.arena
             ? scene.target(opponent ? scene.player : scene.enemy)
+            : scene.showroomEnabled
+            ? scene.showroomAim
             : Offset(size.width * .87, scene.floor - 130 * s),
         scene.floor,
         s,
         reduced: scene.reduced,
         facing: actor.facing,
+        preview: !scene.arena,
+        viewport: Offset.zero & size,
       );
     }
 
-    if (scene.isVolt) drawVolt(scene.player, scene.playerVoltFrame, false);
-    if (scene.arena && scene.data['enemy'] == 'volt')
+    for (final mark in scene.cobraCorrosion.marks) {
+      paintCobraAcidPuddle(
+        canvas,
+        mark,
+        size,
+        scene.floor,
+        mark.surface == CobraAcidSurface.preview ? scene.cobraOpponentScale : s,
+        scene.clock,
+      );
+    }
+    // Back halves of the real serpent pass under native opponents. For a
+    // Rive opponent, the matching underlay is painted beneath RiveFileWidget.
+    for (final opponent in [false, true]) {
+      if (opponent && !scene.arena) continue;
+      final id = scene.data[opponent ? 'enemy' : 'robot'];
+      final nativeVictim =
+          !scene.arena ||
+          {
+            'volt',
+            'titan',
+            'cobra',
+            'octopus',
+          }.contains(scene.data[opponent ? 'robot' : 'enemy']);
+      if (id == 'cobra' && nativeVictim) {
+        final actor = opponent ? scene.enemy : scene.player;
+        drawCobraBody(canvas, scene.cobraRig(actor), actor.pose, behind: true);
+        if (scene.cobraRig(actor).wrap > .2)
+          drawCobraHood(canvas, scene.cobraRig(actor), actor.pose);
+      }
+    }
+    if (scene.showroomEnabled) {
+      paintShowroomTarget(
+        canvas,
+        scene.showroom.sample(scene.clock),
+        scene.showroomTargetOrigin,
+        scene.showroomTargetScale,
+        size,
+        recoil: scene.playerVoltFrame?.discharge ?? 0,
+        compression: scene.isOctopus
+            ? scene.player.pose.extra['octStrike'] ?? 0
+            : 0,
+        reduced: scene.reduced,
+        energy: robotColor(scene.data['accent']),
+      );
+    }
+    if (!scene.showroomEnabled &&
+        (scene.cobraOpponentVisible || scene.octopusOpponentVisible)) {
+      final pressure = scene.player.pose.extra['cobraPressure'] ?? 0;
+      final recoil = math.max(
+        pressure,
+        (scene.playerVoltFrame?.discharge ?? 0) * .65,
+      );
+      final victim = GamePose(scene.clock + .7)
+        ..head = -.13 * recoil
+        ..bodyY = 6 * recoil
+        ..focus = pressure
+        ..eyeY = 1 - .45 * recoil;
+      victim.extra['bodyscaleY'] = 1 - .085 * pressure;
+      victim.extra['bodyscaleX'] = 1 + .065 * pressure;
+      final ds = scene.cobraOpponentScale;
+      final presence = scene.isOctopus
+          ? scene.octopusOpponentPresence
+          : scene.cobraOpponentPresence;
+      if (presence < .999) {
+        canvas.saveLayer(
+          Rect.fromLTWH(
+            size.width * .60,
+            scene.floor - 310 * ds,
+            size.width * .39,
+            320 * ds,
+          ),
+          Paint()..color = Colors.white.withValues(alpha: presence),
+        );
+      } else {
+        canvas.save();
+      }
+      drawTitanModel(
+        canvas,
+        victim,
+        Offset(size.width * .82 + 7 * recoil * ds, scene.floor - 126 * ds),
+        ds,
+        -1,
+      );
+      canvas.restore();
+    }
+    if (scene.isArticulated)
+      drawVolt(scene.player, scene.playerVoltFrame, false);
+    if (scene.arena &&
+        {'volt', 'titan', 'cobra', 'octopus'}.contains(scene.data['enemy']))
       drawVolt(scene.enemy, scene.enemyVoltFrame, true);
-    shield(scene.player);
-    if (scene.arena) shield(scene.enemy);
-    final dummy = Offset(size.width * .87, scene.floor - 130 * s);
+    for (final opponent in [false, true]) {
+      if (opponent && !scene.arena) continue;
+      if (scene.data[opponent ? 'enemy' : 'robot'] != 'cobra') continue;
+      final actor = opponent ? scene.enemy : scene.player;
+      final frame = opponent ? scene.enemyVoltFrame : scene.playerVoltFrame;
+      if (frame == null) continue;
+      final rig = scene.cobraRig(actor);
+      drawCobraBody(canvas, rig, actor.pose, behind: false);
+      drawCobraHead(
+        canvas,
+        rig,
+        actor.pose,
+        gaze: opponent ? Offset.zero : scene.gaze * .25,
+        includeHood: rig.wrap <= .2,
+      );
+      paintCobraEffects(
+        canvas,
+        frame,
+        actor.pose,
+        rig,
+        scene.cobraAim(actor),
+        scene.cobraFaceAim(actor),
+        scene.floor,
+        reduced: scene.reduced,
+        preview: !scene.arena,
+      );
+    }
+    for (final opponent in [false, true]) {
+      if (opponent && !scene.arena) continue;
+      if (scene.data[opponent ? 'enemy' : 'robot'] != 'octopus') continue;
+      final actor = opponent ? scene.enemy : scene.player;
+      final frame = opponent ? scene.enemyVoltFrame : scene.playerVoltFrame;
+      if (frame == null) continue;
+      final rig = scene.octopusRig(actor);
+      drawOctopusArms(canvas, rig, actor.pose, behind: false);
+      paintOctopusEffects(
+        canvas,
+        frame,
+        actor.pose,
+        rig,
+        reduced: scene.reduced,
+        preview: !scene.arena,
+      );
+    }
+    for (final mark in scene.cobraCorrosion.marks) {
+      final attacker = mark.surface == CobraAcidSurface.player
+          ? scene.enemy
+          : scene.player;
+      paintCobraCorrosion(
+        canvas,
+        mark,
+        scene.cobraFaceAim(attacker),
+        mark.surface == CobraAcidSurface.preview ? scene.cobraOpponentScale : s,
+        scene.clock,
+        reduced: scene.reduced,
+      );
+    }
+    // Titan's travelling fists must remain visible when they contact a native
+    // defender. Draw both bodies first, then these foreground mechanisms.
+    void titanEffects(GameActor actor, VoltFrame? frame, bool opponent) {
+      if (frame == null || scene.data[opponent ? 'enemy' : 'robot'] != 'titan')
+        return;
+      paintTitanEffects(
+        canvas,
+        frame,
+        actor.pose,
+        Offset(actor.center, scene.floor + (actor.pose.y - 126) * s),
+        scene.arena
+            ? scene.target(opponent ? scene.player : scene.enemy)
+            : scene.showroomEnabled
+            ? scene.showroomAim
+            : Offset(size.width * .87, scene.floor - 130 * s),
+        scene.floor,
+        s,
+        facing: actor.facing,
+        reduced: scene.reduced,
+        viewport: Offset.zero & size,
+      );
+    }
+
+    titanEffects(scene.player, scene.playerVoltFrame, false);
+    if (scene.arena) titanEffects(scene.enemy, scene.enemyVoltFrame, true);
+    if (scene.arena &&
+        scene.isCobra &&
+        (scene.data['enemyRoot'] as num? ?? 0) > 0 &&
+        (scene.player.pose.extra['cobraWrap'] ?? 0) < .2) {
+      paintCobraLock(canvas, scene.target(scene.enemy), s, scene.clock);
+    }
+    if (scene.arena &&
+        scene.data['enemy'] == 'cobra' &&
+        (scene.data['root'] as num? ?? 0) > 0 &&
+        (scene.enemy.pose.extra['cobraWrap'] ?? 0) < .2) {
+      paintCobraLock(canvas, scene.target(scene.player), s, scene.clock);
+    }
+    if (!scene.isCobra && !scene.isOctopus) shield(scene.player);
+    if (scene.arena && !{'cobra', 'octopus'}.contains(scene.data['enemy']))
+      shield(scene.enemy);
+    final dummy = scene.showroomEnabled
+        ? scene.showroomAim
+        : Offset(size.width * .87, scene.floor - 130 * s);
     if (!scene.arena &&
+        !scene.showroomEnabled &&
+        !scene.isCobra &&
         (scene.demonstration ||
             scene.localAge < 2.25 &&
                 {
@@ -2091,7 +3047,8 @@ class GameEffectsPainter extends CustomPainter {
           ..style = PaintingStyle.fill,
       );
     }
-    if (scene.signatureVisible && scene.signatureId != 'volt') {
+    if (scene.signatureVisible &&
+        !{'volt', 'titan', 'cobra', 'octopus'}.contains(scene.signatureId)) {
       final actor = scene.enemyShot ? scene.enemy : scene.player;
       final defender = scene.enemyShot ? scene.player : scene.enemy;
       final origin =
@@ -2145,7 +3102,10 @@ class GameEffectsPainter extends CustomPainter {
       );
     }
     final voltBuiltin =
-        scene.data[scene.enemyShot ? 'enemy' : 'robot'] == 'volt' &&
+        {
+          'volt',
+          'titan',
+        }.contains(scene.data[scene.enemyShot ? 'enemy' : 'robot']) &&
         ((scene.data[scene.enemyShot ? 'enemyEquipped' : 'equipped'] as List? ??
                     const [])
                 .isEmpty ||
