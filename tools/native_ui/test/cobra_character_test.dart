@@ -412,7 +412,7 @@ void main() {
     original.dispose();
     originalCodec.dispose();
     final png = (await image.toByteData(format: ui.ImageByteFormat.png))!;
-    final out = Directory('../../.cache/octopus-v47/cobra-regression')
+    final out = Directory('../../.cache/octopus-v48/cobra-regression')
       ..createSync(recursive: true);
     File(
       '${out.path}/all-actions.png',

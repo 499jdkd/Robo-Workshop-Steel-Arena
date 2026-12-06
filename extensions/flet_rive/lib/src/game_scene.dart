@@ -468,6 +468,19 @@ class GameSceneClock extends ChangeNotifier {
       p.extra['octQuick1'],
       p.extra['octQuick2'],
       p.extra['octDance'],
+      p.extra['octWindup'],
+      p.extra['octAnchor'],
+      p.extra['octRotor'],
+      p.extra['octScissor'],
+      p.extra['octGuardRecoil'],
+      p.extra['octCombo0'],
+      p.extra['octCombo1'],
+      p.extra['octCombo2'],
+      p.extra['octCombo3'],
+      p.extra['octCombo4'],
+      p.extra['octCombo5'],
+      p.extra['octCombo6'],
+      p.extra['octCombo7'],
     );
     final cached = opponent ? _octopusEnemyRig : _octopusPlayerRig;
     if (cached != null &&

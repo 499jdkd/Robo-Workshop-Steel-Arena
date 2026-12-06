@@ -16,34 +16,46 @@ def main():
     parser.add_argument('--client',type=Path,required=True)
     parser.add_argument('--out-root',type=Path,required=True)
     parser.add_argument('--name',default='octopus-v47-cutters-live-01')
+    parser.add_argument('--choreography',action='store_true')
     args = parser.parse_args()
     assert args.name.replace('-','').isalnum()
     out = args.out_root.resolve()/args.name
     assert not out.exists(),'Retain previous captures; choose a new name'
     out.mkdir(parents=True)
     env = dict(os.environ,PYTHONUTF8='1')
+    port=18616 if args.choreography else 18586
+    cycle=['--showcase-cycle','attack','quick','special','guard','ultimate'] if args.choreography else ['--showcase-action','special']
     streams, children = [], []
     try:
         for label, command in [
             ('metrics',python('collect_volt_metrics.py','--out',out/'frames.jsonl')),
-            ('server',python('profile_interactive_game.py','--out',out,'--port',18586,
-                '--mode','robot','--robot','octopus','--showcase-action','special')),
+            ('server',python('profile_interactive_game.py','--out',out,'--port',port,
+                '--mode','robot','--robot','octopus',*cycle)),
         ]:
             stream = (out/(label+'.log')).open('w',encoding='utf-8'); streams.append(stream)
             children.append(subprocess.Popen(command,cwd=ROOT,env=env,stdout=stream,stderr=stream,
                 creationflags=subprocess.CREATE_NO_WINDOW))
         for _ in range(100):
-            try:urlopen('http://127.0.0.1:18586',timeout=.3).close();break
+            try:urlopen(f'http://127.0.0.1:{port}',timeout=.3).close();break
             except OSError:
                 if any(c.poll() is not None for c in children):raise RuntimeError('Octopus playback helper stopped')
                 time.sleep(.1)
         else:raise RuntimeError('Main-game server did not start')
-        subprocess.run(python('capture_game_renderer.py','--name',args.name,'--port',18586,
-            '--client',args.client,'--width',390,'--height',844,'--seconds',22,'--audio-observe'),
+        subprocess.run(python('capture_game_renderer.py','--name',args.name,'--port',port,
+            '--client',args.client,'--width',390,'--height',844,'--seconds',40 if args.choreography else 22,'--audio-observe'),
             cwd=ROOT,env=env,check=True,timeout=85)
         events=json.loads((ROOT/'.cache/rework-review'/args.name/'audio-events.json').read_text())
         def playing(name):
             return [e for e in events if e['kind']=='playing' and ('/'+name+'.wav') in e.get('src','')]
+        if args.choreography:
+            names=['octopus_whip','octopus_combo','octopus_cutter','octopus_bulkhead','octopus_vortex','octopus_collapse']
+            counts={n:len(playing(n)) for n in names}
+            assert all(v>=2 for v in counts.values()),counts
+            assert all(e['pos']<.18 for n in names for e in playing(n))
+            report=dict(status='passed',real_main_game=True,isolated_player_state=True,
+                cues=counts,combo_contacts_per_recording=8,physical_android_tested=False,speaker_auditioned=False)
+            (out/'summary.json').write_text(json.dumps(report,indent=2))
+            print(json.dumps(report,indent=2));return
         charge,servo,cut,hit = [playing(name) for name in
             ['octopus_charge','octopus_servo','octopus_cutter','octopus_clamp']]
         assert len(charge)>=4 and len(cut)>=4 and len(hit)>=4,(len(charge),len(cut),len(hit))

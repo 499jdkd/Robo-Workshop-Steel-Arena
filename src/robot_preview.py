@@ -57,7 +57,7 @@ def preview_controls(session, identity):
         ft.Text(ability.choreography + ".", color=INK, size=12),
         ft.Text(ability.effect + ".", color=MUTED, size=12),
         *([ft.Text("Атака — укус · быстрый — хвост · навык — кислотный плевок · супер — захват корпусом. Приёмы показываются на учебном сопернике.", color=INK, size=12)] if identity == "cobra" else []),
-        *([ft.Text("Атака — удар клешнёй · быстрый — три щупальца · навык — плазменные ножницы · супер — ремонтно-боевой рой. Восемь манипуляторов действуют независимо.", color=INK, size=12)] if identity == "octopus" else []),
+        *([ft.Text("Атака — хлёсткий удар · быстрый — восемь ударов · навык — плазменный зажим · щит — диафрагма · супер — сжатие ремонтно-боевого вихря. Количество визуальных ударов не меняет урон.", color=INK, size=12)] if identity == "octopus" else []),
         ft.ResponsiveRow([
             ft.Container(game_button(label, show(action), kind=kind, icon=icon,
                                      key=f"preview-{action}-{identity}"), col=6)

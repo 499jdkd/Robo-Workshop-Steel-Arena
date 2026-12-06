@@ -631,17 +631,14 @@ void _tool(Canvas c, OctopusArm arm, OctopusRig rig, GamePose pose) {
   final p = Paint()
     ..strokeJoin = StrokeJoin.round
     ..strokeCap = StrokeCap.round;
-  final bite = math.max(
-    pose.extra['octStrike'] ?? 0,
-    pose.extra['octCut'] ?? 0,
-  );
+  final bite = octopusArmForce(pose, arm.index);
   for (final side in [-1, 1]) {
     c.save();
     c.scale(1, side.toDouble());
     c.rotate(
       .18 +
           .15 * charge -
-          .22 * bite +
+          .39 * bite +
           .18 * math.sin(arm.index + rig.clock * 2) * (1 - bite),
     );
     _draw(c, 'claw');
@@ -728,7 +725,11 @@ void drawOctopusBody(
   );
   p.shader = null;
   for (var i = 0; i < 8; i++) {
-    final a = i * math.pi / 4 + rig.clock * .16 * (1 + charge);
+    final rotor = pose.extra['octRotor'] ?? 0;
+    final a =
+        i * math.pi / 4 +
+        rig.clock * .16 * (1 + charge) +
+        rotor * math.sin(rig.clock * 4) * .8;
     c.save();
     c.translate(core.dx, core.dy);
     c.rotate(a);

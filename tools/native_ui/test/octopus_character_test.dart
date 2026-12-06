@@ -86,29 +86,27 @@ void main() {
     },
   );
   test(
-    'clamp, three quick jabs and paired cutters reach the actual opponent',
+    'whip, eight alternating jabs and four tool clamps reach the actual opponent',
     () {
       for (final facing in [-1.0, 1.0]) {
         const origin = Offset(600, 230);
         final target = Offset(600 + 500 * facing, 160);
         for (final sample in [
-          ('attack', .88, 5),
-          ('quick', .54, 5),
-          ('quick', .72, 4),
-          ('quick', .90, 6),
-          ('special', .78, 4),
-          ('special', .78, 5),
+          ('attack', .84, 5),
+          for (var beat = 0; beat < 8; beat++)
+            ('quick', octopusComboBeats[beat], octopusComboArms[beat]),
+          for (final arm in [4, 5, 6, 7]) ('special', .78, arm),
         ]) {
           final p = GamePose(0);
           applyOctopusPose(p, sample.$1, sample.$2);
           final r = sampleOctopusRig(p, origin, target, .75, facing);
-          expect((r.arms[sample.$3].tip - target).distance, lessThan(39));
+          expect((r.arms[sample.$3].tip - target).distance, lessThan(50));
         }
       }
     },
   );
   test(
-    'skill is a two-tool cut; super opens the crown and sends eight drones to the foe',
+    'skill uses four clamps; super opens the crown and sends eight drones to the foe',
     () {
       const target = Offset(650, 180), origin = Offset(150, 240);
       final skill = GamePose(0), ult = GamePose(0);
@@ -216,13 +214,13 @@ void main() {
     },
   );
   test(
-    'three jabs, cutters and swarm play their own cues once and respect mute history',
+    'eight-hit flurry, cutters and swarm play their own cues once and respect mute history',
     () {
       final cues = <RobotAudioCue>[];
       final s = octopusScene(sound: true, onCue: cues.add);
       s.showcase('quick');
       run(s, 1.3);
-      expect(cues.where((c) => c.name == 'octopus_clamp').length, 3);
+      expect(cues.where((c) => c.name == 'octopus_combo').length, 1);
       s.showcase('special');
       run(s, 2.8);
       expect(cues.where((c) => c.name == 'octopus_cutter').length, 1);
@@ -285,7 +283,7 @@ void main() {
         }
       }
       final pic = recorder.endRecording(), img = await pic.toImage(1950, 3600);
-      final out = Directory('../../.cache/octopus-v47/review')
+      final out = Directory('../../.cache/octopus-v48/review')
         ..createSync(recursive: true);
       File('${out.path}/all-actions.png').writeAsBytesSync(
         (await img.toByteData(

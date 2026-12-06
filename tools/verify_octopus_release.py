@@ -4,6 +4,7 @@ import ast
 import hashlib
 import io
 import json
+import re
 from pathlib import Path
 import wave
 import zipfile
@@ -81,23 +82,24 @@ def verify_scope():
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--build-number', type=int, default=47)
+    p.add_argument('--build-number', type=int, default=48)
     p.add_argument('--source-only', action='store_true')
     args=p.parse_args()
     out=ROOT/f'build/octopus-verification-v{args.build_number}'
     out.mkdir(exist_ok=True,parents=True)
     report=dict(status='checking',build=args.build_number,physical_android_tested=False)
     try:
-        report['scope']=verify_scope()
+        report['scope']=verify_choreography_scope() if args.build_number>=48 else verify_scope()
         if not args.source_only:
             apk=ROOT/f'build/apk-game-v{args.build_number}/clicker.apk'
             package=dict(bytes=apk.stat().st_size,sha256=sha(apk.read_bytes()),native_markers={},assets={})
             with zipfile.ZipFile(apk) as z:
                 for abi in ['arm64-v8a','armeabi-v7a','x86_64']:
                     native=z.read(f'lib/{abi}/libapp.so')
-                    for marker in MARKERS:
+                    markers=MARKERS+(['paintOctopusChoreography','octCombo7','octopus_combo','octopus_vortex'] if args.build_number>=48 else [])
+                    for marker in markers:
                         assert marker.encode() in native, (abi,marker)
-                    package['native_markers'][abi]=MARKERS
+                    package['native_markers'][abi]=markers
                 with zipfile.ZipFile(io.BytesIO(z.read('assets/app.zip'))) as app:
                     files=[ROOT/'src/assets/animation/game_robot.riv',
                         *sorted((ROOT/'src/assets/audio').iterdir()),
@@ -114,6 +116,54 @@ def main():
         (out/'scope-and-package.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
     print(json.dumps(dict(status=report['status'],build=args.build_number,source_only=args.source_only)))
 
+
+CHOREOGRAPHY_CHANGED={
+    'extensions/flet_rive/lib/src/game_scene.dart',
+    'extensions/flet_rive/lib/src/robot/scene_audio.dart',
+    *(f'extensions/flet_rive/lib/src/robot/octopus_{n}.dart' for n in ['motion','model','effects']),
+    'src/robot_preview.py',
+}
+
+def verify_choreography_scope():
+    archive=ROOT/'.cache/octopus-v48/baseline-v47.zip'
+    changed=set();preserved={}
+    with zipfile.ZipFile(archive) as z:
+        for name in z.namelist():
+            if name.endswith('/') or name=='src/tempCodeRunnerFile.py':continue
+            a,b=normalize(name,z.read(name)),normalize(name,(ROOT/name).read_bytes())
+            if a!=b:
+                assert name in CHOREOGRAPHY_CHANGED,'Unexpected change: '+name
+                changed.add(name)
+            else:preserved[name]=sha(a)
+        assert rows(z.read('src/robot_abilities.py'))==rows((ROOT/'src/robot_abilities.py').read_bytes())
+        previous=z.read('extensions/flet_rive/lib/src/robot/octopus_motion.dart').decode('utf-8')
+        current=(ROOT/'extensions/flet_rive/lib/src/robot/octopus_motion.dart').read_text(encoding='utf-8')
+        for key in ['octopusActionSeconds','octopusReleases']:
+            pattern=r'const '+key+r'\s*=\s*<String, double>\{[\s\S]*?\};'
+            assert re.search(pattern,previous)[0]==re.search(pattern,current)[0],key+' changed'
+    assert changed==CHOREOGRAPHY_CHANGED,changed^CHOREOGRAPHY_CHANGED
+    audio={}
+    for name in ['whip','combo','bulkhead','vortex','collapse']:
+        data=(ROOT/f'src/assets/audio/octopus_{name}.wav').read_bytes()
+        with wave.open(io.BytesIO(data)) as w:
+            assert (w.getnchannels(),w.getsampwidth(),w.getframerate())==(1,2,22050)
+            seconds=w.getnframes()/22050
+            assert .2<seconds<=1.6
+        audio[name]=dict(seconds=seconds,sha256=sha(data),bytes=len(data))
+    assert len(list((ROOT/'src/assets/audio').iterdir()))==82
+    from array import array
+    with wave.open(str(ROOT/'src/assets/audio/octopus_combo.wav')) as w:
+        pcm=array('h',w.readframes(w.getnframes()))
+    rms=lambda a,b: (sum(v*v for v in pcm[round(a*22050):round(b*22050)])/max(1,round((b-a)*22050)))**.5
+    for i in range(8):
+        hit=i*.088
+        assert rms(hit+.006,hit+.026)>rms(hit+.060,hit+.078)*3,'Combo contact lost: '+str(i)
+    return dict(baseline='2be24b47d759e90f589790d895532f69a4b070bd',
+        changed_runtime_files=sorted(changed),preserved_files=preserved,
+        all_32_combat_rows_preserved=True,all_77_old_audio_files_preserved=True,
+        all_other_characters_and_octopus_portrait_preserved=True,
+        server_progress_and_combat_rules_preserved=True,new_audio=audio,
+        combo_visual_contacts=8,combat_hit_count_unchanged=True)
 
 if __name__=='__main__':
     main()

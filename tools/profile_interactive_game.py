@@ -24,6 +24,7 @@ parser.add_argument("--robot", default="volt")
 parser.add_argument("--silent", action="store_true")
 parser.add_argument("--music-check", action="store_true", help="Exercise real main-game music with isolated data")
 parser.add_argument("--showcase-action", choices=("attack", "quick", "special", "ultimate", "guard", "dodge", "charge"))
+parser.add_argument("--showcase-cycle", nargs='+', choices=("attack", "quick", "special", "ultimate", "guard", "dodge", "charge"))
 args = parser.parse_args()
 if args.music_check:
     args.mode='robot'
@@ -114,7 +115,7 @@ async def main(page):
             mark('complete')
         elif args.mode == "robot":
             while session.ui_alive:
-                for action in ([args.showcase_action] if args.showcase_action else ("attack", "special", "ultimate", "guard")):
+                for action in (args.showcase_cycle or ([args.showcase_action] if args.showcase_action else ("attack", "special", "ultimate", "guard"))):
                     session.preview_robot(args.robot, action)
                     await asyncio.sleep(6.1 if args.robot == 'octopus' and action == 'ultimate' else 5.6 if args.robot == 'cobra' and action == 'ultimate' else 3.6 if args.robot == 'titan' and action == 'ultimate' else 2.8)
         elif args.mode == "battle":

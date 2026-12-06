@@ -32,14 +32,30 @@ const octopusReleases = <String, double>{
   'emp': .40,
   'ultimate': .35,
 };
+// Eight visual contacts still resolve as the original single combat action.
+const octopusComboArms = [5, 4, 6, 3, 7, 2, 0, 1];
+const octopusComboBeats = [.30, .38, .46, .54, .62, .70, .78, .86];
+double octopusComboPulse(double t, int beat) => _hold(
+  t,
+  octopusComboBeats[beat] - .07,
+  octopusComboBeats[beat],
+  octopusComboBeats[beat] + .015,
+  octopusComboBeats[beat] + .085,
+);
+double octopusArmForce(GamePose p, int index) {
+  var force = index == 5 ? p.extra['octStrike'] ?? 0.0 : 0.0;
+  if (index >= 4) force = math.max(force, p.extra['octCut'] ?? 0);
+  for (var beat = 0; beat < 8; beat++) {
+    if (octopusComboArms[beat] == index) {
+      force = math.max(force, p.extra['octCombo$beat'] ?? 0);
+    }
+  }
+  return force;
+}
+
 const octopusCues = <String, List<VoltCue>>{
-  'attack': [VoltCue(.14, 'octopus_servo'), VoltCue(.86, 'octopus_clamp')],
-  'quick': [
-    VoltCue(.12, 'octopus_servo'),
-    VoltCue(.52, 'octopus_clamp'),
-    VoltCue(.70, 'octopus_clamp'),
-    VoltCue(.88, 'octopus_clamp'),
-  ],
+  'attack': [VoltCue(.14, 'octopus_servo'), VoltCue(.81, 'octopus_whip')],
+  'quick': [VoltCue(.12, 'octopus_servo'), VoltCue(.30, 'octopus_combo')],
   'special': [
     VoltCue(.10, 'octopus_charge'),
     VoltCue(.42, 'octopus_servo'),
@@ -51,9 +67,14 @@ const octopusCues = <String, List<VoltCue>>{
     VoltCue(.17, 'octopus_charge'),
     VoltCue(.43, 'octopus_repair'),
     VoltCue(.66, 'octopus_swarm'),
-    VoltCue(.90, 'octopus_clamp'),
+    VoltCue(.70, 'octopus_vortex'),
+    VoltCue(.88, 'octopus_collapse'),
   ],
-  'guard': [VoltCue(.12, 'octopus_anchor'), VoltCue(.32, 'shield')],
+  'guard': [
+    VoltCue(.12, 'octopus_anchor'),
+    VoltCue(.28, 'octopus_bulkhead'),
+    VoltCue(.60, 'shield'),
+  ],
   'dodge': [VoltCue(.14, 'octopus_jet')],
   'charge': [VoltCue(.12, 'octopus_charge'), VoltCue(.53, 'octopus_repair')],
   'joy': [VoltCue(.2, 'robot_reply_bio')],
@@ -85,6 +106,9 @@ Iterable<String> octopusCuesCrossed(
 
 double _hold(double t, double a, double b, double c, double d) =>
     smooth((t - a) / (b - a)) * (1 - smooth((t - c) / (d - c)));
+
+double octopusCollapsePulse(double t) => _hold(t, .86, .885, .90, .99);
+double octopusWhipPulse(double t) => _hold(t, .79, .82, .85, .99);
 
 VoltFrame applyOctopusPose(
   GamePose p,
@@ -119,28 +143,45 @@ VoltFrame applyOctopusPose(
       jaw = .1,
       threat = .15;
   var q0 = 0.0, q1 = 0.0, q2 = 0.0, gesture = 0.0, ink = 0.0, repair = 0.0;
+  var windup = 0.0,
+      anchor = 0.0,
+      rotor = 0.0,
+      vortex = 0.0,
+      compress = 0.0,
+      guardRecoil = 0.0,
+      scissor = 0.0;
+  final combo = List<double>.filled(8, 0);
   switch (action) {
     case 'attack':
       charge = _hold(t, .03, .24, .43, .64);
       advance = _hold(t, .17, .55, .91, 1);
-      strike = _hold(t, .61, .86, .90, 1);
+      windup = _hold(t, .02, .28, .55, .78);
+      strike = _hold(t, .56, .81, .87, 1);
       jaw = .15 + .65 * strike;
       curl = .45 * charge;
       threat = math.max(charge, strike);
-      p.x = -12 * charge - 9 * pulse(t, .87, 1);
+      p.x = -20 * windup - 15 * pulse(t, .84, .99);
+      p.head = -.13 * windup + .12 * strike;
+      open = .18 * windup;
     case 'quick':
       advance = _hold(t, .06, .29, .92, 1);
-      q0 = _hold(t, .30, .52, .56, .65);
-      q1 = _hold(t, .48, .70, .75, .83);
-      q2 = _hold(t, .67, .88, .92, 1);
+      for (var i = 0; i < 8; i++) {
+        combo[i] = octopusComboPulse(t, i);
+      }
+      q0 = combo[0];
+      q1 = combo[1];
+      q2 = combo[2];
       threat = .8;
       gait = .8;
       jaw = .25;
-      p.x = -5 * (q0 + q1 + q2);
+      p.x = -7 * combo.reduce(math.max);
+      p.head = .08 * math.sin(t * math.pi * 16) * pulse(t, .12, .99);
+      open = .18 * pulse(t, .08, .98);
     case 'special':
       charge = _hold(t, .03, .34, .53, .81);
       advance = .75 * _hold(t, .20, .52, .92, 1);
       cut = _hold(t, .38, .69, .89, 1);
+      scissor = _hold(t, .18, .48, .91, 1);
       open = .3 * charge;
       repair = .45 * _hold(t, .58, .72, .89, 1);
       jaw = .3 + .5 * cut;
@@ -148,21 +189,27 @@ VoltFrame applyOctopusPose(
       threat = math.max(charge, cut);
       p.head = -.08 * charge;
     case 'ultimate':
-      charge = _hold(t, .02, .30, .60, .88);
-      crown = _hold(t, .08, .35, .90, 1);
+      anchor = _hold(t, .01, .12, .26, .40);
+      charge = _hold(t, .07, .42, .68, .91);
+      crown = _hold(t, .18, .43, .91, 1);
       open = _hold(t, .14, .40, .88, 1);
       swarm = _hold(t, .42, .66, .91, 1);
+      rotor = _hold(t, .25, .55, .84, .99);
+      vortex = _hold(t, .59, .76, .89, .98);
+      compress = smooth((t - .75) / .12) * (1 - smooth((t - .92) / .08));
       repair = _hold(t, .35, .54, .86, .99);
       jaw = .3 + .55 * swarm;
       threat = crown;
-      p.y = -26 * crown;
+      p.y = 12 * anchor - 38 * crown + 14 * pulse(t, .87, .98);
       p.head = -.09 * crown;
       p.eyeY *= 1 - .3 * crown;
     case 'guard':
       shield = _hold(t, .03, .32, .85, 1);
+      guardRecoil = math.max(guardImpact ?? 0, pulse(t, .55, .73));
       curl = .45 * shield;
       threat = .6 * shield;
-      p.x = -7 * (guardImpact ?? 0);
+      p.x = -14 * guardRecoil;
+      p.y = 9 * shield;
       jaw = .18;
       open = .15 * shield;
     case 'dodge':
@@ -270,12 +317,27 @@ VoltFrame applyOctopusPose(
         equippedWeapon.isNotEmpty && {'attack', 'quick'}.contains(action)
         ? pulse(t, octopusReleases[action]!, octopusReleases[action]! + .12)
         : 0,
+    'octWindup': windup,
+    'octAnchor': anchor,
+    'octRotor': rotor,
+    'octVortex': vortex,
+    'octCompress': compress,
+    'octGuardRecoil': guardRecoil,
+    'octScissor': scissor,
+    for (var i = 0; i < 8; i++) 'octCombo$i': combo[i],
   });
   return VoltFrame(
     action: action,
     t: t,
     charge: charge,
-    discharge: math.max(strike, cut),
+    discharge: math.max(
+      math.max(strike, cut),
+      action == 'quick'
+          ? combo.reduce(math.max)
+          : action == 'ultimate'
+          ? octopusCollapsePulse(t)
+          : 0.0,
+    ),
     coilGlow: power,
     coreGlow: charge,
     power: power,
@@ -371,6 +433,10 @@ OctopusRig sampleOctopusRig(
   final gesture = f('octGesture', 0),
       breath = f('octBreath', 0),
       power = f('octPower', 1);
+  final windup = f('octWindup', 0),
+      rotor = f('octRotor', 0),
+      anchor = f('octAnchor', 0),
+      scissor = f('octScissor', 0);
   final delta = math.max(0.0, (target.dx - origin.dx) * facing - 260 * s);
   final base = origin + Offset(delta * facing * advance, 0);
   Offset world(Offset v) => base + Offset(v.dx * facing, v.dy) * s;
@@ -414,26 +480,58 @@ OctopusRig sampleOctopusRig(
       Offset(side * (92 + level * 18), 40 + level * 22.0),
       curl,
     )!;
+    if (i == 5 && windup > 0) {
+      end = Offset.lerp(end, const Offset(-104, -166), windup)!;
+      c1 = Offset.lerp(c1, const Offset(214, -178), windup)!;
+      c2 = Offset.lerp(c2, const Offset(-110, -215), windup)!;
+    }
+    if (i == 4 && windup > 0) {
+      end = Offset.lerp(end, const Offset(80, 138), windup)!;
+    }
     var active = 0.0;
     Offset? contact;
     if (i == 5) {
       active = strike;
       contact = target + Offset(-9 * facing, 0) * s;
     }
-    final quick = i == 5
+    var quick = i == 5
         ? f('octQuick0', 0)
         : i == 4
         ? f('octQuick1', 0)
         : i == 6
         ? f('octQuick2', 0)
         : 0.0;
+    var quickHeight = (i - 5) * 22.0;
+    for (var beat = 0; beat < 8; beat++) {
+      final weight = f('octCombo$beat', 0);
+      if (octopusComboArms[beat] == i && weight > 0 && weight >= quick) {
+        quick = weight;
+        quickHeight = const [
+          -45.0,
+          38.0,
+          -22.0,
+          54.0,
+          -52.0,
+          18.0,
+          -10.0,
+          0.0,
+        ][beat];
+      }
+    }
     if (quick > active) {
       active = quick;
-      contact = target + Offset(-7 * facing, (i - 5) * 22) * s;
+      contact = target + Offset(-7 * facing, quickHeight) * s;
     }
-    if ((i == 4 || i == 5) && cut > active) {
+    if (i >= 4 && cut > active) {
       active = cut;
-      contact = target + Offset(-14 * facing, (i == 4 ? 45 : -45)) * s;
+      const offsets = [
+        Offset(-36, 48),
+        Offset(-36, -48),
+        Offset(40, 48),
+        Offset(40, -48),
+      ];
+      final at = offsets[i - 4];
+      contact = target + Offset(at.dx * facing, at.dy) * s;
     }
     if (gesture > 0 && (i == 1 || i == 6)) {
       final wave = f('octDance', 0) > 0
@@ -446,25 +544,40 @@ OctopusRig sampleOctopusRig(
       )!;
       c2 = end + Offset(side * 40, -55);
     }
-    final angle = -math.pi + i * math.pi * 2 / 8;
-    final crownEnd = Offset(math.cos(angle) * 182, -66 + math.sin(angle) * 152);
+    final angle =
+        -math.pi +
+        i * math.pi * 2 / 8 +
+        rotor * .38 * math.sin(clock * 3 + i * .12);
+    final crownEnd = Offset(
+      math.cos(angle) * (182 + 12 * rotor),
+      -66 + math.sin(angle) * (152 + 8 * rotor),
+    );
     end = Offset.lerp(end, crownEnd, crown)!;
     c1 = Offset.lerp(c1, root + Offset(side * 90, -70), crown)!;
     c2 = Offset.lerp(c2, crownEnd + Offset(side * 36, -40), crown)!;
-    final guardAngle = -1.35 + i * .385;
+    if (anchor > 0 && {2, 3, 4, 5}.contains(i)) {
+      final anchorEnd = Offset(
+        (i < 4 ? -1 : 1) * (85 + (i.isEven ? 40 : 0)),
+        126 - p.y,
+      );
+      end = Offset.lerp(end, anchorEnd, anchor)!;
+      c2 = Offset.lerp(c2, anchorEnd + Offset(side * 35, -38), anchor)!;
+    }
+    final guardAngle =
+        -math.pi / 2 + i * math.pi / 4 + .14 * shield * math.sin(clock * 2);
     final guardEnd = Offset(
-      65 + 150 * math.cos(guardAngle),
-      -55 + 132 * math.sin(guardAngle),
+      105 + 87 * math.cos(guardAngle) - 15 * f('octGuardRecoil', 0),
+      -60 + 130 * math.sin(guardAngle),
     );
     end = Offset.lerp(end, guardEnd, shield)!;
-    c2 = Offset.lerp(c2, guardEnd + Offset(-40, 0), shield)!;
+    c2 = Offset.lerp(c2, guardEnd + Offset(-45, i.isEven ? -28 : 28), shield)!;
     var a = world(root), b = world(c1), c = world(c2), d = world(end);
     if (contact != null && active > 0) {
       d = Offset.lerp(d, contact, active)!;
       b = Offset.lerp(b, a + Offset(85 * facing, -70) * s, active)!;
       c = Offset.lerp(
         c,
-        d + Offset(-100 * facing, i == 4 ? 55 : -40) * s,
+        d + Offset((-105 + 22 * scissor) * facing, i.isEven ? 75 : -85) * s,
         active,
       )!;
     }
@@ -505,7 +618,7 @@ OctopusRig sampleOctopusRig(
       OctopusArm(
         i,
         points,
-        {0, 1, 6, 7}.contains(i) && active < .15,
+        {0, 1, 6, 7}.contains(i) && active < .15 && shield < .2,
         math.atan2(tangent.dy, tangent.dx),
       ),
     );
@@ -514,17 +627,28 @@ OctopusRig sampleOctopusRig(
 }
 
 List<Offset> octopusDrones(OctopusRig rig, double t) {
-  final outbound = smooth((t - .62) / .25), back = smooth((t - .94) / .06);
-  return List<Offset>.generate(8, (i) {
-    final a = i * math.pi / 4 + rig.clock * 1.6;
-    final home = rig.arms[i].tip;
-    final orbit =
-        rig.core +
-        Offset(math.cos(a) * 155, math.sin(a) * 105 - 18) * rig.scale;
-    final hit =
-        rig.target +
-        Offset(math.cos(a) * 42, math.sin(a) * 58 - 15) * rig.scale;
-    final at = Offset.lerp(orbit, hit, outbound)!;
-    return Offset.lerp(at, home, back)!;
-  });
+  return List<Offset>.generate(8, (i) => octopusDroneAt(rig, t, i));
+}
+
+/// Corkscrew departure, target orbit, contraction and individual return paths.
+/// Time is authored action progress, so pausing and battle speed stay coherent.
+Offset octopusDroneAt(OctopusRig rig, double t, int i) {
+  final s = rig.scale, phase = i * math.pi / 4;
+  final depart = smooth((t - .46) / .13), outbound = smooth((t - .58) / .20);
+  final compression = smooth((t - .76) / .12), back = smooth((t - .94) / .06);
+  final angle = phase + t * math.pi * 5;
+  final orbit =
+      rig.core + Offset(math.cos(angle) * 160, math.sin(angle) * 110 - 15) * s;
+  final home = rig.arms[i].tip;
+  final from = Offset.lerp(home, orbit, depart)!;
+  final radius = 94 - 68 * compression;
+  final hit =
+      rig.target +
+      Offset(math.cos(angle) * radius, math.sin(angle) * radius * .82 - 8) * s;
+  final spiral =
+      Offset(math.cos(angle + phase) * 42, math.sin(angle + phase) * 65) *
+      s *
+      math.sin(outbound * math.pi);
+  final at = Offset.lerp(from, hit, outbound)! + spiral;
+  return Offset.lerp(at, home, back)!;
 }

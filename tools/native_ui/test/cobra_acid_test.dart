@@ -236,7 +236,7 @@ void main() {
       }
       final picture = recorder.endRecording(),
           img = await picture.toImage(1950, 1200);
-      final out = Directory('../../.cache/octopus-v47/cobra-regression')
+      final out = Directory('../../.cache/octopus-v48/cobra-regression')
         ..createSync(recursive: true);
       File('${out.path}/acid-aging.png').writeAsBytesSync(
         (await img.toByteData(

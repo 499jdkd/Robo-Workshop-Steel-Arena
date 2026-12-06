@@ -32,7 +32,7 @@ def main():
     parser.add_argument('--revision', choices=['all','before','after'], default='all')
     parser.add_argument('--robot', default='volt', help='Character ID used in both revisions')
     parser.add_argument('--compact-captures', action='store_true', help='Compress completed Windows capture folders between measurements, preserving all files')
-    parser.add_argument('--scenarios', nargs='+', choices=['workshop','combat','ultimate','skill','shield'], default=['workshop','combat'])
+    parser.add_argument('--scenarios', nargs='+', choices=['workshop','combat','ultimate','skill','quick','shield'], default=['workshop','combat'])
     args = parser.parse_args()
     output = args.out.resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -42,6 +42,7 @@ def main():
         ("before", "combat"), ("after", "combat"),
         ("before", "ultimate"), ("after", "ultimate"),
         ("before", "skill"), ("after", "skill"),
+        ("before", "quick"), ("after", "quick"),
         ("before", "shield"), ("after", "shield"),
     )):
         if args.revision != 'all' and revision != args.revision:
@@ -55,7 +56,7 @@ def main():
         metrics = folder / "frames.jsonl"
         source = args.baseline_source.resolve() if revision == "before" else ROOT / "src"
         client = (args.before_client if revision == 'before' else args.after_client).resolve()
-        showcase = {'ultimate': 'ultimate', 'skill': 'special', 'shield': 'guard'}.get(scenario)
+        showcase = {'ultimate': 'ultimate', 'skill': 'special', 'quick': 'quick', 'shield': 'guard'}.get(scenario)
         mode = 'robot' if showcase else 'battle' if scenario == 'combat' else 'workshop'
         assert (client / "main.dart.js").is_file(), client
         env = dict(os.environ, PYTHONUTF8="1")
