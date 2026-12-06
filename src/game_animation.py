@@ -109,6 +109,7 @@ def animated_scene(session, *, arena=False, battle=None, expanded=False, identit
     payload = {
         "arena": arena,
         "demonstration": demonstration,
+        "showroomFinishers": demonstration,
         "expanded": expanded,
         "robot": robot.id,
         "enemy": enemy.id,

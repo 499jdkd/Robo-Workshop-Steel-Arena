@@ -17,34 +17,30 @@ void paintOctopusChoreography(
   final fx = _KrakenFx(c, rig.scale), t = frame.t, s = rig.scale;
   double f(String key) => pose.extra[key] ?? 0;
   if (frame.action == 'attack') {
-    final arm = rig.arms[5], force = f('octStrike'), wind = f('octWindup');
-    fx.ribbon(arm.points, octopusAmber, math.max(force, wind * .55));
-    if (wind > .02) {
-      fx.ring(arm.tip, 23 + 9 * math.sin(t * 22), 23, octopusAmber, wind, 2.5);
-      for (var i = 0; i < 3; i++) {
-        final a = i * math.pi * 2 / 3 + t * 7;
-        fx.line(
-          arm.tip + Offset(math.cos(a), math.sin(a)) * 37 * s,
-          arm.tip + Offset(math.cos(a), math.sin(a)) * 22 * s,
-          octopusAmber,
-          2,
-          wind,
-        );
+    final force = f('octStrike'), wind = f('octWindup');
+    for (final i in [4, 5]) {
+      final arm = rig.arms[i], sign = i == 4 ? 1.0 : -1.0;
+      final contact = octopusPressContact(rig, pose, i);
+      fx.ribbon(arm.points, octopusAmber, math.max(force, wind * .6));
+      fx.ring(arm.tip, 17 + 7 * wind, 17, octopusAmber, wind, 2.5);
+      if (force > .02) {
+        final guide = contact + Offset(-60 * rig.facing, sign * 45) * s;
+        fx.line(guide, contact, octopusAmber, 11, force * .25);
+        fx.line(guide, contact, const Color(0xFFFFE6B8), 2.8, force);
+        fx.impact(contact, octopusWhipPulse(t), reduced ? 4 : 7);
       }
     }
-    if (force > .1) {
+    if (force > .15) {
       final at = rig.target;
-      final sweep = Path()
-        ..moveTo(at.dx - 76 * s * rig.facing, at.dy - 68 * s)
-        ..quadraticBezierTo(
-          at.dx + 90 * s * rig.facing,
-          at.dy - 57 * s,
-          at.dx + 39 * s * rig.facing,
-          at.dy + 67 * s,
-        );
-      fx.path(sweep, octopusAmber, 14, force * .22);
-      fx.path(sweep, const Color(0xFFFFE6B8), 3.2, force * .9);
-      fx.impact(at, octopusWhipPulse(t), 8);
+      fx.ring(
+        at,
+        18 + 24 * (1 - force),
+        38 + 20 * (1 - force),
+        octopusAmber,
+        force,
+        3,
+      );
+      fx.impact(at, octopusWhipPulse(t), reduced ? 6 : 12);
     }
   }
   if (frame.action == 'quick') {

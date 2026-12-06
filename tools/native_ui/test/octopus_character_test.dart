@@ -86,7 +86,7 @@ void main() {
     },
   );
   test(
-    'whip, eight alternating jabs and four tool clamps reach the actual opponent',
+    'pressure jaws, eight alternating jabs and four tool clamps reach the actual opponent',
     () {
       for (final facing in [-1.0, 1.0]) {
         const origin = Offset(600, 230);
@@ -180,7 +180,11 @@ void main() {
       s.player.pose.extra['octStrike'] = 1;
       final b = s.octopusRig(s.player);
       expect(identical(a, b), false);
-      expect((b.arms[5].tip - s.octopusAim(s.player)).distance, lessThan(10));
+      expect(
+        (octopusPressContact(b, s.player.pose, 5) - s.octopusAim(s.player))
+            .distance,
+        lessThan(10),
+      );
       s.viewport = const Size(844, 390);
       final c = s.octopusRig(s.player);
       expect((c.origin - b.origin).distance, greaterThan(20));
@@ -283,7 +287,7 @@ void main() {
         }
       }
       final pic = recorder.endRecording(), img = await pic.toImage(1950, 3600);
-      final out = Directory('../../.cache/octopus-v48/review')
+      final out = Directory('../../.cache/showroom-v49/review')
         ..createSync(recursive: true);
       File('${out.path}/all-actions.png').writeAsBytesSync(
         (await img.toByteData(

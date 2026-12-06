@@ -43,7 +43,7 @@ double octopusComboPulse(double t, int beat) => _hold(
   octopusComboBeats[beat] + .085,
 );
 double octopusArmForce(GamePose p, int index) {
-  var force = index == 5 ? p.extra['octStrike'] ?? 0.0 : 0.0;
+  var force = index == 4 || index == 5 ? p.extra['octStrike'] ?? 0.0 : 0.0;
   if (index >= 4) force = math.max(force, p.extra['octCut'] ?? 0);
   for (var beat = 0; beat < 8; beat++) {
     if (octopusComboArms[beat] == index) {
@@ -54,7 +54,7 @@ double octopusArmForce(GamePose p, int index) {
 }
 
 const octopusCues = <String, List<VoltCue>>{
-  'attack': [VoltCue(.14, 'octopus_servo'), VoltCue(.81, 'octopus_whip')],
+  'attack': [VoltCue(.14, 'octopus_servo'), VoltCue(.81, 'octopus_press')],
   'quick': [VoltCue(.12, 'octopus_servo'), VoltCue(.30, 'octopus_combo')],
   'special': [
     VoltCue(.10, 'octopus_charge'),
@@ -295,6 +295,7 @@ VoltFrame applyOctopusPose(
   p.extra.addAll({
     'octAdvance': advance,
     'octStrike': strike,
+    'octPress': action == 'attack' ? math.max(windup, strike) : 0,
     'octCut': cut,
     'octCrown': crown,
     'octOpen': open,
@@ -368,6 +369,16 @@ class OctopusArm {
   final bool behind;
   final double toolAngle;
   Offset get tip => points.last;
+}
+
+/// Pressure contact is at the extended jaw, rather than its wrist joint.
+Offset octopusPressContact(OctopusRig rig, GamePose pose, int index) {
+  final arm = rig.arms[index];
+  final reach = 40.0 + 10.0 * (pose.extra['octPress'] ?? 0.0);
+  return arm.tip +
+      Offset(math.cos(arm.toolAngle), math.sin(arm.toolAngle)) *
+          reach *
+          rig.scale;
 }
 
 class OctopusRig {
@@ -480,19 +491,18 @@ OctopusRig sampleOctopusRig(
       Offset(side * (92 + level * 18), 40 + level * 22.0),
       curl,
     )!;
-    if (i == 5 && windup > 0) {
-      end = Offset.lerp(end, const Offset(-104, -166), windup)!;
-      c1 = Offset.lerp(c1, const Offset(214, -178), windup)!;
-      c2 = Offset.lerp(c2, const Offset(-110, -215), windup)!;
-    }
-    if (i == 4 && windup > 0) {
-      end = Offset.lerp(end, const Offset(80, 138), windup)!;
+    if ((i == 4 || i == 5) && windup > 0) {
+      final sign = i == 4 ? 1.0 : -1.0;
+      // The two pressure heads open above/below the foe, then close together.
+      end = Offset.lerp(end, Offset(190, -50 + sign * 115), windup)!;
+      c1 = Offset.lerp(c1, root + Offset(95, sign * 85), windup)!;
+      c2 = Offset.lerp(c2, end + Offset(-85, sign * 70), windup)!;
     }
     var active = 0.0;
     Offset? contact;
-    if (i == 5) {
+    if (i == 4 || i == 5) {
       active = strike;
-      contact = target + Offset(-9 * facing, 0) * s;
+      contact = target + Offset(-40 * facing, i == 4 ? 30 : -30) * s;
     }
     var quick = i == 5
         ? f('octQuick0', 0)

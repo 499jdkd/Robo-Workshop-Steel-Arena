@@ -57,13 +57,14 @@ def preview_controls(session, identity):
         ft.Text(ability.choreography + ".", color=INK, size=12),
         ft.Text(ability.effect + ".", color=MUTED, size=12),
         *([ft.Text("Атака — укус · быстрый — хвост · навык — кислотный плевок · супер — захват корпусом. Приёмы показываются на учебном сопернике.", color=INK, size=12)] if identity == "cobra" else []),
-        *([ft.Text("Атака — хлёсткий удар · быстрый — восемь ударов · навык — плазменный зажим · щит — диафрагма · супер — сжатие ремонтно-боевого вихря. Количество визуальных ударов не меняет урон.", color=INK, size=12)] if identity == "octopus" else []),
+        *([ft.Text("Атака — двухручный пресс · быстрый — восемь ударов · навык — плазменный зажим · щит — диафрагма · супер — сжатие ремонтно-боевого вихря. Количество визуальных ударов не меняет урон.", color=INK, size=12)] if identity == "octopus" else []),
         ft.ResponsiveRow([
             ft.Container(game_button(label, show(action), kind=kind, icon=icon,
                                      key=f"preview-{action}-{identity}"), col=6)
             for action, label, kind, icon in actions
         ], spacing=8, run_spacing=8),
         ft.Text("Коснись робота — реакция. Коснись пола — движение. Удерживай — особый приём. Двигай пальцем — робот следит за ним. Масштаб: щипок или кнопки лупы.", color=MUTED, size=12),
+        ft.Text("Учебный соперник разрушается от атаки, серии, навыка и супера, затем собирается обратно.", color=MUTED, size=12),
         ft.Text("Демонстрация · без наград и расхода ресурсов. Экипировка остаётся прежней.",
                 color="#80E3BC", size=11),
     ], spacing=10), padding=12)

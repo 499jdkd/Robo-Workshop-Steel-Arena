@@ -28,6 +28,8 @@ import 'robot/cobra_acid.dart';
 import 'robot/octopus_motion.dart';
 import 'robot/octopus_model.dart';
 import 'robot/octopus_effects.dart';
+import 'robot/showroom_finish.dart';
+import 'robot/showroom_target.dart';
 
 /// Semantic Flet events drive native timelines, without Python frame updates.
 class GameRiveControl extends StatefulWidget {
@@ -261,6 +263,7 @@ class _GameRiveControlState extends State<GameRiveControl>
     clearTitanModelCaches();
     clearCobraModelCaches();
     clearOctopusModelCaches();
+    clearShowroomTargetCaches();
   }
 
   @override
@@ -398,6 +401,7 @@ class GameSceneClock extends ChangeNotifier {
   final player = GameActor(), enemy = GameActor()..facing = -1;
   final effects = GameEffects();
   final cobraCorrosion = CobraCorrosion();
+  final showroom = ShowroomFinishState();
   CobraAcidSurface? _pendingCobraAcid;
   void Function()? pendingBurst;
   GamePose? previousPlayer, previousEnemy;
@@ -433,6 +437,16 @@ class GameSceneClock extends ChangeNotifier {
   bool reduced = false, suspended = false, inspecting = false, hidden = false;
   bool get arena => data['arena'] == true;
   bool get demonstration => data['demonstration'] == true;
+  bool get showroomEnabled =>
+      !arena && demonstration && data['showroomFinishers'] == true;
+  double get showroomTargetScale =>
+      math.min(scale * .78, viewport.width * .28 / 360);
+  Offset get showroomTargetOrigin =>
+      Offset(viewport.width * .82, floor - 126 * showroomTargetScale);
+  Offset get showroomAim =>
+      showroomTargetOrigin + Offset(0, -10) * showroomTargetScale;
+  Offset get showroomHead =>
+      showroomTargetOrigin + Offset(0, -117) * showroomTargetScale;
   bool get expanded => data['expanded'] == true;
   double cobraOpponentPresence = 0;
   double octopusOpponentPresence = 0;
@@ -440,6 +454,8 @@ class GameSceneClock extends ChangeNotifier {
       isOctopus && !arena && octopusOpponentPresence > .005;
   Offset octopusAim(GameActor actor) => arena
       ? target(identical(actor, player) ? enemy : player)
+      : showroomEnabled
+      ? showroomAim
       : Offset(viewport.width * .82, floor - 130 * cobraOpponentScale);
   Object? _octopusPlayerKey, _octopusEnemyKey;
   OctopusRig? _octopusPlayerRig, _octopusEnemyRig;
@@ -472,6 +488,7 @@ class GameSceneClock extends ChangeNotifier {
       p.extra['octAnchor'],
       p.extra['octRotor'],
       p.extra['octScissor'],
+      p.extra['octPress'],
       p.extra['octGuardRecoil'],
       p.extra['octCombo0'],
       p.extra['octCombo1'],
@@ -506,9 +523,11 @@ class GameSceneClock extends ChangeNotifier {
 
   bool get cobraOpponentVisible =>
       isCobra && !arena && cobraOpponentPresence > .005;
-  double get cobraOpponentScale => scale * .78;
-  Offset get cobraPreviewTarget =>
-      Offset(viewport.width * .82, floor - 130 * cobraOpponentScale);
+  double get cobraOpponentScale =>
+      showroomEnabled ? showroomTargetScale : scale * .78;
+  Offset get cobraPreviewTarget => showroomEnabled
+      ? showroomAim
+      : Offset(viewport.width * .82, floor - 130 * cobraOpponentScale);
   Object? _cobraPlayerKey, _cobraEnemyKey;
   CobraRig? _cobraPlayerRig, _cobraEnemyRig;
   CobraRig cobraRig(GameActor actor) {
@@ -578,6 +597,7 @@ class GameSceneClock extends ChangeNotifier {
       ? cobraPreviewTarget
       : Offset(viewport.width * .87, floor - 130 * scale);
   Offset cobraFaceAim(GameActor actor) {
+    if (showroomEnabled) return showroomHead;
     if (!arena)
       return cobraPreviewTarget + Offset(0, -108 * cobraOpponentScale);
     final victim = identical(actor, player) ? enemy : player;
@@ -646,6 +666,8 @@ class GameSceneClock extends ChangeNotifier {
           ? 1 - .2 * cobraOpponentPresence
           : isOctopus && !arena
           ? 1 - .18 * octopusOpponentPresence
+          : showroomEnabled
+          ? .82
           : 1);
   double get floor => viewport.height * (arena ? .84 : .86);
   bool get playerShot => (!arena && (isCobra || isOctopus)
@@ -797,6 +819,7 @@ class GameSceneClock extends ChangeNotifier {
       _voltPlayer.reset();
       _voltEnemy.reset();
       _voltOutcomeAt = null;
+      showroom.clear();
       player.facing = 1;
       effects.particles.clear();
     }
@@ -810,10 +833,15 @@ class GameSceneClock extends ChangeNotifier {
         next['action'] == 'joy';
     final keepReaction =
         !contextChanged &&
+        !(next['demonstration'] == true && next['showroomFinishers'] == true) &&
         !arena &&
         previousAction == next['action'] &&
         age < .5;
     data = next;
+    if (showroomEnabled)
+      warmShowroomTarget();
+    else
+      showroom.clear();
     if (next['result'] != 'win' && next['result'] != 'loss')
       _voltOutcomeAt = null;
     if (keepFeeding) data['action'] = 'feed';
@@ -896,6 +924,17 @@ class GameSceneClock extends ChangeNotifier {
     clock += dt;
     age += dt * (arena ? (data['animationSpeed'] as num? ?? 1).clamp(1, 2) : 1);
     localAge += dt;
+    if (showroomEnabled) {
+      for (final cue in showroom.pollCues(clock)) {
+        if (data['sampleOnly'] != true && audio.enabled && !audio.muted) {
+          characterSounds.emit(
+            RobotAudioCue(0, cue, channel: 'showroom:target'),
+          );
+        }
+      }
+    } else {
+      showroom.clear();
+    }
     cobraCorrosion.advance(clock);
     if (isOctopus && !arena) {
       final show =
@@ -971,7 +1010,9 @@ class GameSceneClock extends ChangeNotifier {
             (walkFrom +
                 (walkTarget - walkFrom) * smooth(walkAge / walkDuration));
       } else if (demonstration) {
-        px = viewport.width * (isCobra || isOctopus ? .32 : .4);
+        px =
+            viewport.width *
+            (isCobra || isOctopus || showroomEnabled ? .32 : .4);
       } else {
         px += span * math.sin(patrol * .72);
       }
@@ -2048,6 +2089,28 @@ class GameSceneClock extends ChangeNotifier {
     localAction = name;
     localAge = 0;
     player.facing = 1;
+    if (showroomEnabled) {
+      final normalized = switch (name) {
+        'pierce' => 'attack',
+        'burst' => 'quick',
+        'emp' => 'special',
+        _ => name,
+      };
+      final seconds = isArticulated
+          ? articulatedActionSeconds[normalized] ?? 1.4
+          : normalized == 'attack' || normalized == 'quick'
+          ? 1.4
+          : 2.25;
+      showroom.begin(
+        normalized,
+        clock,
+        showroomImpactAfter(
+          data['robot'] as String? ?? 'spark',
+          normalized,
+          seconds,
+        ),
+      );
+    }
     if (isArticulated) {
       _voltPlayer.from = player.pose;
       _voltPlayer.fromFrame = _voltPlayer.frame;
@@ -2061,6 +2124,7 @@ class GameSceneClock extends ChangeNotifier {
   @override
   void dispose() {
     cobraCorrosion.clear();
+    showroom.clear();
     _pendingCobraAcid = null;
     audio.dispose();
     super.dispose();
@@ -2743,6 +2807,8 @@ class GameEffectsPainter extends CustomPainter {
         voltAnchors(actor.pose, origin, s, facing: actor.facing),
         scene.arena
             ? scene.target(opponent ? scene.player : scene.enemy)
+            : scene.showroomEnabled
+            ? scene.showroomAim
             : Offset(size.width * .87, scene.floor - 130 * s),
         scene.floor,
         s,
@@ -2783,7 +2849,23 @@ class GameEffectsPainter extends CustomPainter {
           drawCobraHood(canvas, scene.cobraRig(actor), actor.pose);
       }
     }
-    if (scene.cobraOpponentVisible || scene.octopusOpponentVisible) {
+    if (scene.showroomEnabled) {
+      paintShowroomTarget(
+        canvas,
+        scene.showroom.sample(scene.clock),
+        scene.showroomTargetOrigin,
+        scene.showroomTargetScale,
+        size,
+        recoil: scene.playerVoltFrame?.discharge ?? 0,
+        compression: scene.isOctopus
+            ? scene.player.pose.extra['octStrike'] ?? 0
+            : 0,
+        reduced: scene.reduced,
+        energy: robotColor(scene.data['accent']),
+      );
+    }
+    if (!scene.showroomEnabled &&
+        (scene.cobraOpponentVisible || scene.octopusOpponentVisible)) {
       final pressure = scene.player.pose.extra['cobraPressure'] ?? 0;
       final recoil = math.max(
         pressure,
@@ -2896,6 +2978,8 @@ class GameEffectsPainter extends CustomPainter {
         Offset(actor.center, scene.floor + (actor.pose.y - 126) * s),
         scene.arena
             ? scene.target(opponent ? scene.player : scene.enemy)
+            : scene.showroomEnabled
+            ? scene.showroomAim
             : Offset(size.width * .87, scene.floor - 130 * s),
         scene.floor,
         s,
@@ -2922,8 +3006,11 @@ class GameEffectsPainter extends CustomPainter {
     if (!scene.isCobra && !scene.isOctopus) shield(scene.player);
     if (scene.arena && !{'cobra', 'octopus'}.contains(scene.data['enemy']))
       shield(scene.enemy);
-    final dummy = Offset(size.width * .87, scene.floor - 130 * s);
+    final dummy = scene.showroomEnabled
+        ? scene.showroomAim
+        : Offset(size.width * .87, scene.floor - 130 * s);
     if (!scene.arena &&
+        !scene.showroomEnabled &&
         !scene.isCobra &&
         (scene.demonstration ||
             scene.localAge < 2.25 &&

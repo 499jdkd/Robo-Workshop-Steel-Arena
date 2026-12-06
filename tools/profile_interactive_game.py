@@ -25,6 +25,8 @@ parser.add_argument("--silent", action="store_true")
 parser.add_argument("--music-check", action="store_true", help="Exercise real main-game music with isolated data")
 parser.add_argument("--showcase-action", choices=("attack", "quick", "special", "ultimate", "guard", "dodge", "charge"))
 parser.add_argument("--showcase-cycle", nargs='+', choices=("attack", "quick", "special", "ultimate", "guard", "dodge", "charge"))
+parser.add_argument('--showcase-tail',type=float,default=0,help='Additional observation time after each action, for target reconstruction')
+parser.add_argument('--locked-preview',action='store_true',help='Inspect an unowned character with isolated player data')
 args = parser.parse_args()
 if args.music_check:
     args.mode='robot'
@@ -58,6 +60,9 @@ async def main(page):
     session.state = GameState(level=20, coin=20000, food=300,
                               robot_levels={args.robot: 5}, active_robot=args.robot,
                               egg_id="", robot_energy={args.robot: 100}, last_active_at=session.clock())
+    if args.locked_preview:
+        assert args.mode=='robot','Locked previews are inspection-only'
+        session.state.robot_levels={'spark':1};session.state.active_robot='spark'
     original = robot_ui.animated_scene
 
     def instrumented(*pos, **kw):
@@ -117,7 +122,8 @@ async def main(page):
             while session.ui_alive:
                 for action in (args.showcase_cycle or ([args.showcase_action] if args.showcase_action else ("attack", "special", "ultimate", "guard"))):
                     session.preview_robot(args.robot, action)
-                    await asyncio.sleep(6.1 if args.robot == 'octopus' and action == 'ultimate' else 5.6 if args.robot == 'cobra' and action == 'ultimate' else 3.6 if args.robot == 'titan' and action == 'ultimate' else 2.8)
+                    wait=6.1 if args.robot == 'octopus' and action == 'ultimate' else 5.6 if args.robot == 'cobra' and action == 'ultimate' else 3.6 if args.robot == 'titan' and action == 'ultimate' else 2.8
+                    await asyncio.sleep(wait+args.showcase_tail)
         elif args.mode == "battle":
             await asyncio.sleep(2)
             while session.ui_alive:

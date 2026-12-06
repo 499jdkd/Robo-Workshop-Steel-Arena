@@ -59,6 +59,7 @@ void drawTitanModel(
   Color accent = const Color(0xFFFFCF64),
   Offset gaze = Offset.zero,
   bool cacheStaticAssemblies = true,
+  bool contactShadow = true,
 }) {
   if (!scale.isFinite ||
       scale <= 0 ||
@@ -74,6 +75,7 @@ void drawTitanModel(
     accent,
     gaze,
     cacheStaticAssemblies: cacheStaticAssemblies,
+    contactShadow: contactShadow,
   );
 }
 
@@ -609,6 +611,7 @@ class _TitanCanvasModel {
     Offset gaze, {
     bool cacheStaticAssemblies = true,
     int root = 0,
+    bool contactShadow = true,
   }) {
     final paints = materials(accent);
     final recorded = cacheStaticAssemblies ? pictures(accent) : null;
@@ -617,6 +620,7 @@ class _TitanCanvasModel {
     canvas.scale(scale * (facing < 0 ? -1 : 1), scale);
     void node(int index, double inheritedAlpha) {
       final n = titanGeometryNodes[index];
+      if (!contactShadow && n.name == 'Contact shadow') return;
       if (root == 0 &&
           ((index == leftFist &&
                   (pose.extra['titanExternalFistL'] ?? 0) >= .5) ||

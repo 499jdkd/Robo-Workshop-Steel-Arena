@@ -30,9 +30,10 @@ def main():
     parser.add_argument('--before-client', type=Path, default=ROOT / '.cache/volt-refinement/before-profile-client')
     parser.add_argument('--after-client', type=Path, default=ROOT / '.cache/volt-refinement/after-profile-client')
     parser.add_argument('--revision', choices=['all','before','after'], default='all')
+    parser.add_argument('--showcase-tail',type=float,default=0,help='Matching extra observation time for target destruction and rebuild')
     parser.add_argument('--robot', default='volt', help='Character ID used in both revisions')
     parser.add_argument('--compact-captures', action='store_true', help='Compress completed Windows capture folders between measurements, preserving all files')
-    parser.add_argument('--scenarios', nargs='+', choices=['workshop','combat','ultimate','skill','quick','shield'], default=['workshop','combat'])
+    parser.add_argument('--scenarios', nargs='+', choices=['workshop','combat','ultimate','skill','quick','shield','attack'], default=['workshop','combat'])
     args = parser.parse_args()
     output = args.out.resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -44,6 +45,7 @@ def main():
         ("before", "skill"), ("after", "skill"),
         ("before", "quick"), ("after", "quick"),
         ("before", "shield"), ("after", "shield"),
+        ("before", "attack"), ("after", "attack"),
     )):
         if args.revision != 'all' and revision != args.revision:
             continue
@@ -56,7 +58,7 @@ def main():
         metrics = folder / "frames.jsonl"
         source = args.baseline_source.resolve() if revision == "before" else ROOT / "src"
         client = (args.before_client if revision == 'before' else args.after_client).resolve()
-        showcase = {'ultimate': 'ultimate', 'skill': 'special', 'quick': 'quick', 'shield': 'guard'}.get(scenario)
+        showcase = {'ultimate': 'ultimate', 'skill': 'special', 'quick': 'quick', 'shield': 'guard','attack':'attack'}.get(scenario)
         mode = 'robot' if showcase else 'battle' if scenario == 'combat' else 'workshop'
         assert (client / "main.dart.js").is_file(), client
         env = dict(os.environ, PYTHONUTF8="1")
@@ -66,7 +68,7 @@ def main():
                 ("metrics", python("collect_volt_metrics.py", "--out", metrics)),
                 ("server", python("profile_interactive_game.py", "--source", source,
                                   "--out", folder, "--port", port, "--mode", mode,
-                                  "--robot", args.robot, "--silent", *(['--showcase-action', showcase] if showcase else []))),
+                                  "--robot", args.robot, "--silent", *(['--showcase-action', showcase,'--showcase-tail',args.showcase_tail] if showcase else []))),
             ]:
                 stream = (folder / f"{label}.log").open("w", encoding="utf-8")
                 streams.append(stream)

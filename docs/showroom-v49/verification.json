@@ -1,0 +1,1838 @@
+{
+  "status": "local-validation-passed",
+  "build": 49,
+  "date": "2026-12-06",
+  "baseline_commit": "0489d578aa1d8c0bc977bd89e359551167a0548a",
+  "apk": {
+    "apk": "C:\\Clicker\\build\\apk-game-v49\\clicker.apk",
+    "bytes": 185116665,
+    "sha256": "c0704972d9058af28a0e5a02143694e628dfb5ef820e5d657363b99bb44a43e3",
+    "version_code": 49,
+    "certificate_sha256": "67f16d1bdbaa503c69f514076d056a21a14b5c7e9db7e00b3b485491f9421e85",
+    "modules": 50,
+    "published_rive_bytes": 850270,
+    "sound_assets": 83,
+    "native_libraries_16kb": 128,
+    "abis": 3,
+    "test_ads": true,
+    "phone_tested": false,
+    "arena_url": "https://robo-workshop-arena.onrender.com"
+  },
+  "source_and_package": {
+    "status": "passed",
+    "build": 49,
+    "physical_android_tested": false,
+    "scope": {
+      "baseline": "0489d578aa1d8c0bc977bd89e359551167a0548a",
+      "changed_runtime_files": [
+        "extensions/flet_rive/lib/src/game_scene.dart",
+        "extensions/flet_rive/lib/src/robot/octopus_choreography.dart",
+        "extensions/flet_rive/lib/src/robot/octopus_model.dart",
+        "extensions/flet_rive/lib/src/robot/octopus_motion.dart",
+        "extensions/flet_rive/lib/src/robot/scene_audio.dart",
+        "extensions/flet_rive/lib/src/robot/titan_model.dart",
+        "src/game_animation.py",
+        "src/robot_preview.py"
+      ],
+      "added_runtime_files": [
+        "extensions/flet_rive/lib/src/robot/showroom_finish.dart",
+        "extensions/flet_rive/lib/src/robot/showroom_target.dart",
+        "src/assets/audio/octopus_press.wav",
+        "src/assets/audio/showroom_blast.wav",
+        "src/assets/audio/showroom_break.wav",
+        "src/assets/audio/showroom_rebuild.wav"
+      ],
+      "preserved_files": {
+        ".dockerignore": "58eebdd6e2c8b28f5f32f1558ef7e6bf3732eb747330c746bd525ffe56f829a2",
+        "animation/rive/game_robot/scene.rml": "cf68b1d779c8c3b312b604df22d8d8680f3d2b6b3b57c04f6185bdb33bb703f9",
+        "extensions/flet_rive/lib/flet_rive.dart": "f07c7cf423dd9e69176230c858a002cda1b0f10f1c34c741dc1b7ac62247511a",
+        "extensions/flet_rive/lib/src/extension.dart": "c6a4ca8f35610bee445deca26298700f2a333ff6fb9dedbe02b2d8b1bc8f9983",
+        "extensions/flet_rive/lib/src/game_countdown.dart": "c431eb7098cb6309e294ca1b3c4e3509efa80fa9bc8e6bb3ff7c6aacec9eb65a",
+        "extensions/flet_rive/lib/src/game_factory.dart": "bdcc41b34dbd959db01b4ee49638136da0d79f514dea64790c71d96461e0f0fb",
+        "extensions/flet_rive/lib/src/game_music.dart": "6fef86833bbe65dd70a7b9275b0e414ad42d6188971b9cc78b7f8abd9e0211e0",
+        "extensions/flet_rive/lib/src/rive.dart": "2043b9292ce41538e8693f2ce38a346f2787fe93be260cbcea6a35ca93109c98",
+        "extensions/flet_rive/lib/src/robot/cobra_acid.dart": "88d2f008cf3e13ec3bfd842774923cfb7b30f96540dd60b8a301f942d163fe16",
+        "extensions/flet_rive/lib/src/robot/cobra_effects.dart": "3a1851be3432690c947c34fb5be56fc45e1565c7698f9a03e465b6a33c89ce0b",
+        "extensions/flet_rive/lib/src/robot/cobra_model.dart": "bcd2864c2fd8549207201c4a0f47d5f27de340ba4ebb888ff727674c5e24735b",
+        "extensions/flet_rive/lib/src/robot/cobra_motion.dart": "997b8ca8af159e8b898c3fced503cbe090a41ccff5271fb23a0ae69df3ac1fa2",
+        "extensions/flet_rive/lib/src/robot/game_audio_context.dart": "023adadf866100670406e1aa0d33d288a3d4168caf0c53cb3fea1c5dee792482",
+        "extensions/flet_rive/lib/src/robot/game_motion.dart": "bc5e69281d393a989fd8ee97d70cc67af8dd30f5168999c9ff2e34cb65003359",
+        "extensions/flet_rive/lib/src/robot/motion_model.dart": "cd3d5cade0608dd51163794688dbfe7ecdae4bc038b0dd78a7b620999f052ce5",
+        "extensions/flet_rive/lib/src/robot/music_director.dart": "b3dc1f008bfd349d460a603f6568df40fbd4e04677625a8cb9dcb4825f8f22ce",
+        "extensions/flet_rive/lib/src/robot/music_voice.dart": "71eaf599ccdc8e135b08890961b2aa4bf979d10d7023d458e337e8319bb57c7d",
+        "extensions/flet_rive/lib/src/robot/octopus_effects.dart": "b7247d26373fc4f8b3d89b231fab93fd453ce38ed6512e1707d936d706b43d6f",
+        "extensions/flet_rive/lib/src/robot/rig_cache.dart": "ba7f8dfb28f5e9ffcf2c78fc86d60c911bbdc083a094f8fc53960f350bf8bdc4",
+        "extensions/flet_rive/lib/src/robot/robot_audio.dart": "44e779068aba0e0dca47aeda617d255f8ed2103fbe0851a45b67ccaa6e456ca5",
+        "extensions/flet_rive/lib/src/robot/robot_profiles.dart": "096481b05d2964bc1688d0fe5ab1165cffe00c1c670b60787db9d6b755557dc1",
+        "extensions/flet_rive/lib/src/robot/scene_loading.dart": "38d5760c3981f039eea67a8e7ea89b0f718a7ccc0235e4afd88942218e74efc8",
+        "extensions/flet_rive/lib/src/robot/signature_motion.dart": "fb5345b3df0f887f750fb351d02c6a348f87115399bd066ab07cc154bb17a891",
+        "extensions/flet_rive/lib/src/robot/titan_effects.dart": "24b320999794f68af9a0919d3a3484747815ac8ebbca357573cce930446f6f0f",
+        "extensions/flet_rive/lib/src/robot/titan_geometry.dart": "ee741cecc887635bdf80881d86b1fb4fd424ce5e63724679899ce982d2761422",
+        "extensions/flet_rive/lib/src/robot/titan_motion.dart": "e7436665619deb056d0fd990bc2df6f32ad5d8a56f41a021fe337a6a3c28dd75",
+        "extensions/flet_rive/lib/src/robot/titan_strikes.dart": "ed9c0e95082677924d0a657b36fcecb3e07175c509f155ab26db76980d089f68",
+        "extensions/flet_rive/lib/src/robot/volt_choreography.dart": "7ce28852f125e7c0bcf30545c2948b404d6d31ec9f9c404e5d66997e9cfb6461",
+        "extensions/flet_rive/lib/src/robot/volt_energy.dart": "358e5bf60771e51f7b0a90a1b1edb14fca9cea1b95e7f716983972d02352fa55",
+        "extensions/flet_rive/lib/src/robot/volt_geometry.dart": "ecca836f543d11fa33edd5705f277c7a06f2735ef0a7e1678291f9eb9211c71f",
+        "extensions/flet_rive/lib/src/robot/volt_model.dart": "9efdfa56ca38ca149edd81ebca974e280b35ca97ff566b0bc7d106cb141aadcf",
+        "extensions/flet_rive/lib/src/robot/volt_motion.dart": "4c64dfc66c99a15d25a55d6b2580fe8a93034eac3cf6db21f736aa0bfd478888",
+        "extensions/flet_rive/lib/src/robot/volt_storm.dart": "d632559c107cb02a1e32f70c71a5df65a211f2af2bb73f92b301414aa09e3a0a",
+        "extensions/flet_rive/lib/src/robot_scene.dart": "821aa5ca4747e3b3a9bd1901f8dbdb00be9cc4ce78abd8dbf6d85ac3722a0fe5",
+        "server/Dockerfile": "5d45ad2ebcb14e9636106f907b43e25262c28119a798c28c6a4ce70fdba3b967",
+        "server/README.md": "6058dc40f70e56be61a114207075eae05b449183916cf046fa94323125c12ffc",
+        "server/app.py": "9387f1cca76fa355a24a778937107ee5c6a6a44f67282cd641f8a8ba105a4f02",
+        "server/arena_service.py": "41a5e7b45eff9db0079179a0662ac031f25aef1b1acb4dfce60f12da7af39663",
+        "server/database.py": "ec18eaa5f0979d5c2597cf74209a69bccd1b9c9c7717c8ab0c5322180b8744ab",
+        "server/requirements.txt": "2ad7b89a24ee9e9c5015b7e142dda13ddaa492fe8aee359ae65d80618d0974ef",
+        "server/rules.py": "63c33b0f5cc89c34d23426a6248659cf34f6bd151c77489bc0fbbbe0331084f1",
+        "server/run.py": "a6f48b2b73841c1466120611b33ebbe4501f15e6333431a703a90cb4d054e54f",
+        "server/social.py": "47ea4aaeb8c0a43494ebd7c29a26e534c79815a82063e0ff13fc95ce087c06af",
+        "src/advertising.py": "de6ef3ed32e36799e3e3cf43f9de0350aa372bd1ad881c806c2e8c1e1bc284a1",
+        "src/app_paths.py": "738e78c4df979bcc205dac04308ea096708ac1c2a4bfcaddf37d705a8bbfe841",
+        "src/arena_screen.py": "e960de2c450df7a0001d3de59b6c2488af54c4f72e652bbfcf5317409f5031cb",
+        "src/armory.py": "07e1d280432497420ad8dbce646c939f839987f2896b9d07266beae5ed4f5b8e",
+        "src/armory_ui.py": "a01ba65ead287f599207b4c9dd60dda7b33bfd8bf6a204ea6911f07fd3325742",
+        "src/asset_layout.py": "abf109067870a03cfc463cb77745335703162b678d50e47b7c22a0ed7dab7e92",
+        "src/assets/animation/game_robot.riv": "4e01c982c53d7704e6dce14b62094bc74118cd53304df0975ce63a9a4b7cb8fd",
+        "src/assets/art/arena/stage_0.svg": "5e96d1b2d32376c8358451f679cfb044c1662ee3d2b083cd8903f6ac1aeae311",
+        "src/assets/art/arena/stage_1.svg": "c14775ec1e67c11b535cecf54cb56706a60401292e6b57665c284f46c9683f21",
+        "src/assets/art/arena/stage_2.svg": "4940ed15ee34d5c4886fae054e90865c0dfd17b45f59241e76227fbcd3638ed7",
+        "src/assets/art/arena/stage_3.svg": "808a6a8af44d96dfc0b5ffb4754bcecbe6174be452a773f7d836b29b6860871e",
+        "src/assets/art/arena/stage_4.svg": "b99d8f6675123894dc64946a2ccacee64f2ea98cb3e7364b05d535edb788bbbc",
+        "src/assets/art/avatars/builder.svg": "0a00edd1198adaef01bb91bbe0c7a8f2b7eec94f228683edbcce7940a2d7dde3",
+        "src/assets/art/avatars/champion.svg": "cfdaaf84b12c29b8333b97760de0461a764a328fc6ea302c1b8caf17e56fd3d9",
+        "src/assets/art/avatars/collector.svg": "1c4175e55ced6416cdf4ea001394af8a240e7c331cf330342a017b24849ae3ed",
+        "src/assets/art/avatars/explorer.svg": "ac77d3886b3aca00ee0deb6286ab61138fb647ff328e112b29592e09ed8d573d",
+        "src/assets/art/avatars/master.svg": "5645c1391cddb27efa8fcc597f11806af0ed5ba3d26d1044763e79649d4dd96e",
+        "src/assets/art/containers/capsule.svg": "6c00a33f137b1cb557820c54cb9c132a9595be7e76a086e2de8c9051807c29b7",
+        "src/assets/art/containers/normal.svg": "792de224fdb9b19108665cf2cbf56e12036c0d9dbd76a2b98d0baf1fc01efa61",
+        "src/assets/art/containers/parts.svg": "0c3f499c0d340ec23cc8cc4087e3a5ec152cba316d66ef0eba81781d6aaefced",
+        "src/assets/art/containers/rare.svg": "2a857b05807410bef1f3322b7c3e8337629a321507d47ab48f916620a71018e6",
+        "src/assets/art/containers/weapon.svg": "d28cd03bf46937fc17135135b336f440035295cf15fcd6d340bb3601f2390f81",
+        "src/assets/art/effects/cosmic.svg": "3d0b54153778c62efad23bbb3d9f498903d4fcaccd788214c522f591531890ce",
+        "src/assets/art/effects/nature.svg": "c859681e7e1415e1f603f1a572f4c91ec2c90a57788fc8f7bafe468fde32affd",
+        "src/assets/art/effects/pulse.svg": "1146e08fd0125a65000d8d3928085436f2604140884827006edd9188dc39c070",
+        "src/assets/art/effects/steel.svg": "bef21009afa777591bde4191db60130d29adb9ceff016aed42682b228d639c32",
+        "src/assets/art/egg_cosmic.webp": "d3c55b66e0ca47d712bdb9fe3a70db18d0d85bb6d5e08eb8384e4af9c3e420fd",
+        "src/assets/art/egg_starter.webp": "c1b893c8147400f8f1a566146ffde676312dd80013292bcb2181a0547f6164e4",
+        "src/assets/art/egg_tech.webp": "1e4430ce9d3807ab84a407acd78817cc72c87e88f3db450adca21ed557c342bc",
+        "src/assets/art/icons/arena.svg": "513c6db9f4d467dc122e77587f4b151cafc671c3f816f75212c4762df9397b04",
+        "src/assets/art/icons/clock.svg": "f97c493eb3e63061974929e2d6233d167412abe5c16e4eb4d55ff59c792e55ec",
+        "src/assets/art/icons/container.svg": "f026f326af85a3a55974d3c0e05cbc921c752dcedd98694193f21f28fbafadec",
+        "src/assets/art/icons/crate.svg": "39859a653075c6db939a6c650b204dab4584d2d99bae51492c8d7e68bd24b2bb",
+        "src/assets/art/icons/credits.svg": "348aad12536f7afbcedce0caf876f2cf151e50f47f3e5f7922c1823d87d9a411",
+        "src/assets/art/icons/crystal.svg": "4fd50e6df721a4994f55d81bafeac5c04d5e3981bc3972330e4fd966bb203a48",
+        "src/assets/art/icons/food.svg": "b1acaddb9b1503a003aa583d7bcc4256e384dc8ee3e3e90dafe920086a826401",
+        "src/assets/art/icons/parts.svg": "604de5e57660c522bc21af51a5af0fda0ad497745fbca509130af115e013b040",
+        "src/assets/art/icons/profile.svg": "78941a5aba84f2086a19f383176ec073a7cf13e05868960326784c518d5ccae8",
+        "src/assets/art/modules/alloy.svg": "88b7731c49a9d32e6366440ad13ed64cfd6e5c77430bd5cfd136de1a96c0d816",
+        "src/assets/art/modules/barrier.svg": "853386472d32d3269061c688f2447b7dd19dae3dc5a20359eed976251c83c3a6",
+        "src/assets/art/modules/capacitor.svg": "2c9f84f43f61574cee120d4bf4595e1abb1a787d133816f1c820523fb0c7b1a2",
+        "src/assets/art/modules/ceramic.svg": "9a5d9d256a6d70af26ad53aaa161a5873f391cafa6947811fe9718bac1322538",
+        "src/assets/art/modules/gyroscope.svg": "55aab878458b14e45c0c4b055a82c6ca5f43347a5213a74a9ec45d2a43b84e20",
+        "src/assets/art/modules/insulator.svg": "27d1da4dcc677f31f6dd5884384a0439a95e64f061b836dd284dac681060581c",
+        "src/assets/art/modules/overdrive.svg": "f3edb2aef7945fb55bff895a855acbe67e90ff3ca4daf94e40b2e3ed680e3013",
+        "src/assets/art/modules/reactor.svg": "34b329ac4f2ac928c3f5ca4acf8605d4162198dba8a142d1cb2a751e4893e34f",
+        "src/assets/art/modules/scope.svg": "7d23ae87bae48ae397b7bcd405a675602f71ed31b80ec712414240f73f45d792",
+        "src/assets/art/modules/servo.svg": "da67870eac90527d4e6873a69097d65bfe623a1cf536e5e9b5b6b47e2e69121e",
+        "src/assets/art/portraits/aegis.svg": "3934ac780ec637f3ff41086e7360804ce4aec9d56e19320409f9e04d426f679d",
+        "src/assets/art/portraits/arachna.svg": "043f44b58a4ad3b69e996403fb362a0c000dd1d56389c524ae3e4240fc603181",
+        "src/assets/art/portraits/atlas.svg": "48a9195fa1220ab486bc2708f3c899470adae80daf6d36b15b029ff9e07f282d",
+        "src/assets/art/portraits/cerberus.svg": "5cd482bd19c563ca642e15e7d3d3eec3630807a577279eb14f1aa46ce8d699da",
+        "src/assets/art/portraits/chameleon.svg": "64a5f2a1d425a25a1cc448b9385261a6dd1103cb36d65ce5b8917b6319eb5181",
+        "src/assets/art/portraits/chronos.svg": "5f044d19e293c695aa4d56c30d339df84d5612a9243262ec5f3f6bc74cba149f",
+        "src/assets/art/portraits/cobra.png": "1361f84b1f7406faee1d9d98482a15e39fea75a1e95c8f6c7b4035e1e588b909",
+        "src/assets/art/portraits/cobra.svg": "e8f424c4cfc505a63fff2eeb040e82cf92e81311a586a3532ead9a265003ad4e",
+        "src/assets/art/portraits/cyclops.svg": "0e2c5ad564559a583d3b5d045afa942b49a840f1988c231ffe75371312fa487d",
+        "src/assets/art/portraits/driller.svg": "d2cb6604b26b9b6b9ee7d6927f907f6c7688fede2e4ee3c567abc0195335effc",
+        "src/assets/art/portraits/falcon.svg": "265157a5d4ccdf46775c03c3f2c36681d214adb8caf19fe46391cc42aba3d1b7",
+        "src/assets/art/portraits/flora.svg": "255bbd364861128e35c829a10380708de8f4bcf4f8641a2e2875da81238482c1",
+        "src/assets/art/portraits/forge.svg": "ab43206471c11f1abe0ae04206a39b600671a1d6721a2e3762d0a29d385e1e24",
+        "src/assets/art/portraits/glacier.svg": "f753b34e997a0423f329e4ef612d8c58d6ad369df6f939f9899a866e1859c4df",
+        "src/assets/art/portraits/goliath.svg": "068176d64c87f45030e436f81dd3fb8a8911866aa8391e654f74be8742bedb89",
+        "src/assets/art/portraits/guardian.svg": "cbfdc5bfbe8157b6493b8d84271216f5af603b0302e14366bd77a5237bdf7abd",
+        "src/assets/art/portraits/magneto.svg": "f1b6a98e273ef508f7ce229b73c3a5203a7d619765eb04209ed56a47ea325587",
+        "src/assets/art/portraits/medic.svg": "43dccd65bfc67de01d70170eece5bee341c95330e16b3fb99dde54fa0212995e",
+        "src/assets/art/portraits/ninja.svg": "9006375b72b8325bd3d54028eb5b85c1de3cb5b882f458a542f98caeee4840b5",
+        "src/assets/art/portraits/nova.svg": "097816495edf36ca5a9a52c0c26c75554175dbfc92df1648b5ff813b22a5b749",
+        "src/assets/art/portraits/octopus.png": "6ce4fe1dfe0178019298afbb2f55ceca48551038194c4080879b83805e18b360",
+        "src/assets/art/portraits/octopus.svg": "96c3f1127fbcd0c19581cd3fb943b25192c7a80eea8a259471d134c89e170880",
+        "src/assets/art/portraits/omega.svg": "40261fade7c94bad7485c9b2ca3929547fb3fa20718f3be7b6887884d9d71112",
+        "src/assets/art/portraits/orbit.svg": "21cb0cc32e8221c7010007b812e47f4297110ef6b8da5010ebe3efaff70ddf3d",
+        "src/assets/art/portraits/phantom.svg": "b8b286b8fb8531247b359fe515d4f3eefb185b105c2a9df338d918b5b5f0dd93",
+        "src/assets/art/portraits/phoenix.svg": "9a6b6503587d10bfcfa5342ae94cd5e1a36ec7812c06b73d7af61ee417a7f3d4",
+        "src/assets/art/portraits/rocketeer.svg": "15aa9753999c2b39a56e9013e550d4f58d27b7c4504059882a6a956a90d920c8",
+        "src/assets/art/portraits/scarab.svg": "9f7cdabd8e5bf78d9d47a9a8994908be95245e5834520d786aae26cc58575d13",
+        "src/assets/art/portraits/solar.svg": "25af15ff3a2932b8c36c0b8580657bdd19f4333f1f4f947946e3cafc50e1b453",
+        "src/assets/art/portraits/spark.svg": "74bd05558b0b9746c267e277e0ee24e319403008af06d79df1aac99ff47b0776",
+        "src/assets/art/portraits/specter.svg": "e4a4c6c72a338ba1101ed19600346c656757b1bdb74354c55bf7356a2641e0b6",
+        "src/assets/art/portraits/storm.svg": "b9833a51b9dc257f1043ad5bd9c42e12efa5757ee01c52af867eb3dac8215467",
+        "src/assets/art/portraits/titan.svg": "abfc500b6c9d9bff2ac59f8a55973a555f10810e92f204a6e5e7d283da2de93e",
+        "src/assets/art/portraits/volt.svg": "000c99ba7b3d029ebe7b9e5236422652a5a4121ee9fe629ba1a9e0b0de5d49d4",
+        "src/assets/art/projects/beacon.svg": "1a325efa53c604daa6325a40c70d25f12da41e0c668c3ba2dfa6f4de8badb443",
+        "src/assets/art/projects/lamp.svg": "7b352c2250e363c37400224f63f6d33e8eee579294319e0fa95d927399db7386",
+        "src/assets/art/projects/robot.svg": "cd16254dee46df12e8f4d5ffc2b86fc056cb34fdefc812785412a5198a830506",
+        "src/assets/art/projects/scooter.svg": "0187eef68d4a5ab0e36fb7250f279031c3ebc8c133d023884bed91049773071f",
+        "src/assets/art/projects/solar.svg": "2b04004145913fc5993da491eb05e06afd7d3501c314d9c58443ee634e1b2031",
+        "src/assets/art/rig/aegis_arm.svg": "138350b284d151745764bfde38e63d34c74b37829ca3d34be6b17a58c9801bad",
+        "src/assets/art/rig/aegis_body.svg": "f87d4db69ef2f012a19a51d89862d49c8417d557b946eb6a5c7e66862d78228d",
+        "src/assets/art/rig/aegis_head.svg": "793cf97ef957f61552b5b1372fb0834113e0f9efd672cc3a9600c9d54946eeaf",
+        "src/assets/art/rig/flora_arm.svg": "939c68b12fc9ec5f536d2dd648bf315294a248713b0105083597a257314abfe5",
+        "src/assets/art/rig/flora_body.svg": "d843ae0838f2808d14f2f9f8ad1435e6a2956b103d0efee47cd457ccb8d6ded2",
+        "src/assets/art/rig/flora_head.svg": "c571cec61821d610a508269c20425a6b9d32983cb3d0e3c650211eb0e1c92664",
+        "src/assets/art/rig/forge_arm.svg": "a4cdd922a96e7886002475709c018443849080b80cdf975bc7dfc797488f0b62",
+        "src/assets/art/rig/forge_body.svg": "dd8f82547eaa9a6c9509a572a79386a5e496b4c4b261f9598295863a9aa174c3",
+        "src/assets/art/rig/forge_head.svg": "2cec493a338e006d07e801c740a6ad730008f0c3232d6fadabeb80dbfcf18a86",
+        "src/assets/art/rig/glacier_arm.svg": "6e5c5bc0c90dca0f144d1499684070c9b5f296c559b1c716acbe10e29efb8a79",
+        "src/assets/art/rig/glacier_body.svg": "7c7105c0c39785b375878a8b9accc1b16372afe9e7b6555fd5a326ba8a0e03b2",
+        "src/assets/art/rig/glacier_head.svg": "1d21c0de5d48b075245c401eab5ffe5ddeced1559edb5c3690b3b63ea84f8604",
+        "src/assets/art/rig/mouth_focus.svg": "7ae431284a23dcfc75dd4dc39eabf8b80c69515d4cd51dda62a59368e2e7834c",
+        "src/assets/art/rig/mouth_oh.svg": "6aeb93da358285d0b9793fe1ab766c0a70363da1ecc0cc55e1a49de9748b4520",
+        "src/assets/art/rig/mouth_smile.svg": "386be292862dd89abe2b029516f19cea4856cfc338f9591279bbccde70bd8b62",
+        "src/assets/art/rig/nova_arm.svg": "47d928b58b2d7bcc518c8709611f0fe168c53e6ce7296ee8220bb5ef250d2403",
+        "src/assets/art/rig/nova_body.svg": "ab42d7fbb98285e3070cb493db308fd03b3e2b0800bec5ce1279ebf2f09494a3",
+        "src/assets/art/rig/nova_head.svg": "62c0652cb2da655aac379095ad311e85b96332c5063fd28d8ff2a6e968a00bde",
+        "src/assets/art/rig/solar_arm.svg": "ec54c6abd7f4ba2dfe2af53eb15daed6a24138089aac70bb07facbae76dbb297",
+        "src/assets/art/rig/solar_body.svg": "83638b157907b8568e5d43cf8920876ffa887aa16b7308a91afc1cd4fc567214",
+        "src/assets/art/rig/solar_head.svg": "70be667a17f64d6cdfebb0fc2b4178db56290c56f45cc9842a72486c23856e66",
+        "src/assets/art/rig/spark_arm.svg": "6c4aca8985cb9acec15c9b010879618395892c005129510b06e22c1c7353c52a",
+        "src/assets/art/rig/spark_body.svg": "f8ad832fe521b4d753992ca6282e9204e42cc3673f0e733a6651ddbe93dc2f71",
+        "src/assets/art/rig/spark_head.svg": "41c464a2a41841e7eb4f3395da2e4f98edba2cb462c4124cfab31266d6245515",
+        "src/assets/art/rig/volt_arm.svg": "5376af9ca7f3989d3a6b32f1da909ed310f3e797962e46d43ee68ea3f40f8339",
+        "src/assets/art/rig/volt_body.svg": "d5177fedab9ca37f5edf40af55f41cfa6172ca22dc0598a08aac86efa05fdf69",
+        "src/assets/art/rig/volt_head.svg": "6bce3e8e3824827959ae47696769a5d9dccd2d92c7077b256941533c4abdf5b0",
+        "src/assets/art/rig/wheel.svg": "37cc1b8256b93d676f9f673e1a14e6b4b87526711763b845e42e48cafe591de9",
+        "src/assets/art/robot_flora.webp": "f6dd637cd0cb4ac1d5a08b59f94fcf4e8da6325ac50f056e40c8e8f3555a1cec",
+        "src/assets/art/robot_forge.webp": "f746002cfe77e655f8ef17d07f5aba62d7b5da60b4bebceee658eeffe544054d",
+        "src/assets/art/robot_nova.webp": "7939243ec87f4f0d9c52c674c89430da752e45e62f19394ac269ebb326621617",
+        "src/assets/art/robot_spark.webp": "35cb7cbef098e87a7cfc40e70267602635abc56b1c8ab33ac4e32bedb58bb8ef",
+        "src/assets/art/robot_volt.webp": "e163875578e19ff7145eb3c01ceb5d230ab580a29c425f37e371f63c5c892ee0",
+        "src/assets/art/room_0.webp": "fdb6daa90e8ba87e2f94d0887017e87fdf9791d7575cb5fb724831ca79d5ef51",
+        "src/assets/art/room_1.webp": "f87b530c17693ff1f1854ddde30503eb8ac912dc965181c0ad540ff637246fbb",
+        "src/assets/art/room_2.webp": "465f44ab2f84e7b4396ea2c8d85c97530ea29384ace9ea28a151907a3d25c1fa",
+        "src/assets/art/room_3.webp": "1726048a50b98fec32134d2c2661877c0c0e8354a20d9f1c489056be0544bdce",
+        "src/assets/art/room_4.webp": "ce5c747e2f7e5775d6362a87788f390cca16bb99c2e3ae268318d0bd7501f666",
+        "src/assets/art/room_5.webp": "46ed2dadfb6c34b316bbbb687cc3049806ad2c189625296eef2ddbf3e6b14e00",
+        "src/assets/art/skins/steel-0.svg": "eb000ab8643cd47c94e6560cffccb865d4c78f57ca1c348f6a92c7428f940d74",
+        "src/assets/art/skins/steel-1.svg": "ca7e1e32844a7526b919f6bee511ee19d337a43e5dd5f2534a6c672e3f9467b6",
+        "src/assets/art/skins/steel-2.svg": "ac1e0f214eb948c9df78a06175198c61b02cde2f650a0cb140e6d2ec15f6ebb6",
+        "src/assets/art/skins/steel-3.svg": "f573d00813d264288e356016508f7a1222f585dc05c659c4f7e7310e26c0a7f5",
+        "src/assets/art/skins/steel-4.svg": "52c7355103b3e0ec0d5fd5452a80186df894642b5e19df31863a39b69c1ede1a",
+        "src/assets/art/skins/steel-5.svg": "96572b68d462533ff25b01c1567005f19844e0aea1afddbea49458113058a5ea",
+        "src/assets/art/weapons/blaster.svg": "830067d12146628fe63ef3f40d43588abbf1384d6406a163048636bf773c3ebf",
+        "src/assets/art/weapons/cryo.svg": "9301307cb6e392fa7bc52a90869f369acb3431826d417708dc0e9e4a16843646",
+        "src/assets/art/weapons/disc.svg": "c4de08482a5a8967d006c1d7ce9ed4a4bfc82a02963158c2dcb626c93b564ef9",
+        "src/assets/art/weapons/drill.svg": "2518717aa399662944933cff14d3bb1e0c82d2f9bf178d44407227801fa8cd8c",
+        "src/assets/art/weapons/drone.svg": "10d9e6ea599b89543b3ac3c98824dda786b31213b387e62ba75ce6ad6a928e58",
+        "src/assets/art/weapons/electric.svg": "c3fecafda5aae58f9c39572b31ad5f22986153a8d053e23345c6021a5a2b2216",
+        "src/assets/art/weapons/emp.svg": "3a18c524c832be19a7d06b069e98d02ce51b0a480f05bf3c3b1679b48269f1ca",
+        "src/assets/art/weapons/fist.svg": "cf42b10dcccb31d648fcfa749d5822e774de5b135a4a73f1a6f0de8a4fe778ed",
+        "src/assets/art/weapons/flame.svg": "0ff2d6b342e8154a2779bf87b4b8358a281faaac012426e9b25eab14f01a2e99",
+        "src/assets/art/weapons/grenade.svg": "a707af5288b45d49ae4796610fa4232714025d99c28f5f0de1d8cc1281fcaaf0",
+        "src/assets/art/weapons/ion.svg": "f56000a704a2d83d7849d7ddaf56b0e8f33258d626ecabac8a443163db207cf3",
+        "src/assets/art/weapons/laser.svg": "28738c4afc098d88b642af8f51a7447925b5c302ae413292d5e91abfc0f3202c",
+        "src/assets/art/weapons/machinegun.svg": "c5fc1b087809e00e217022f8d522944de05508db041f034b4ce83bcfcf3018d1",
+        "src/assets/art/weapons/magnetic.svg": "2af7a19fbdbfcdbd9f13e44b820b828d343a232654b9ae8427dcf5c20cb3ddd8",
+        "src/assets/art/weapons/plasma.svg": "2a18fe2e24db390a4b62b1290dfa4b65e2245a645543966242bb1ff8a8e68c44",
+        "src/assets/art/weapons/repair.svg": "c78fc854417b93d73b261ea9e9aeef05b3f8d797981588b59c04b1a6f37d5d1c",
+        "src/assets/art/weapons/rocket.svg": "6bf0be4b92a29d3e6d19368900d0847b48fc7dc739601db9b654bf7f143a38ca",
+        "src/assets/art/weapons/shield.svg": "22ae7bdd1d0c7d8bd1df3eee760ce41aaafb7beee67c41af12df6fd60651eceb",
+        "src/assets/art/weapons/sniper.svg": "ea118fbfef4d6ccc9f43763b6e1461186d053860d1d86267b1cf71f7b2317c34",
+        "src/assets/art/weapons/sword.svg": "570ab005214ac550f5c3fce428c4149b441687f6b3c8e193b712aacdf487347d",
+        "src/assets/art/workshop-future-v1.png": "6f98ff24e20cd23d93f92a71500b0c5cf1e73eabdb01a812f6f89cdd4a0ae86b",
+        "src/assets/audio/aim.wav": "b6dd187d16b50823936b79bfbfba8d0f490117f9a0dac37c50f0b73a874e9c89",
+        "src/assets/audio/blaster.wav": "81ce1bccd685deaa82bef0ad586a7e881c6f08adf5fe821642046c6bb35bfd14",
+        "src/assets/audio/cobra_acid.wav": "a1b20e7251b40485cffda13c91c8ff3d538eed5edad301749f4c795cd5815e2a",
+        "src/assets/audio/cobra_bite.wav": "cd847452b2172bc8320324052c7c24e5f45f4a3a43d4f025f6e55398922077cf",
+        "src/assets/audio/cobra_charge.wav": "112405a72dddb1a0607b8611903e0c30d06b91ba28df9db70c08ffea9d043802",
+        "src/assets/audio/cobra_crush.wav": "000dd6710f57177b210154e7aacd74a69d339e30ce40895f9f1790d5ce88cf24",
+        "src/assets/audio/cobra_hiss.wav": "86081e47bedc6e034432fd561bf5792d704f03c35781169a9ff810f56cc91c8f",
+        "src/assets/audio/cobra_lock.wav": "f97bcbaf6bb5c8eba73a36187bf06d47005cbf89ae66ed31a68720f9f2845e61",
+        "src/assets/audio/cobra_servo.wav": "d0b9318dc2a83327ea788b815153fda42f87510d2f508c01b24c5cda48c68299",
+        "src/assets/audio/cobra_shutdown.wav": "13d0c48ec1b9f91cf9fc5a58fb63247b02f5fac71fbbcb70b53a50b444116ddc",
+        "src/assets/audio/cobra_slide.wav": "228abf96385ee3f00270bbc3418d2e789102f43befe472a6b6cbf14a9fa8a31e",
+        "src/assets/audio/cobra_spit.wav": "cff1281bd31f96accd69a0ae3964cb99f7cfce7a53f0a25d685e51815324d55b",
+        "src/assets/audio/cobra_whip.wav": "de65fbfe4f9b2290b43b2a75ff25911ed6617aed4d0dae281cbd5d11f8af7b2c",
+        "src/assets/audio/cryo.wav": "471d923d823daa877e2740532518731d539d0077ac5bb5e574e697865b38a2ce",
+        "src/assets/audio/deploy.wav": "f8952b86effa3b9b8243912585f01a44812bff3ed8b03ab30b32054e33cf12e4",
+        "src/assets/audio/disc.wav": "17cd3a9d6b862e3b323934e549d92cd3753ffc43cddb7fed5c403dbe797d7298",
+        "src/assets/audio/drill.wav": "53b2b64174435cd4fbc6e4d19508b71b6071f878eb845ea415a3fec1b4271a1a",
+        "src/assets/audio/drone.wav": "19d136b6933f8e6e5abd18599f122bfa975ec2d711459de2840794a3561ad304",
+        "src/assets/audio/electric.wav": "066270e297e1de15e781917a23af1cc061c50a1b636616ab81fe57c93b0cc6aa",
+        "src/assets/audio/emp.wav": "7205c6bf7f67110200dacfcf58e66792cc28a9ff780c41b8e56a4788321b1bde",
+        "src/assets/audio/feed.wav": "b15476419135a15326ad9a5191a0ed193b41b4e7f2bdc3f1cf83ba7995fcb82f",
+        "src/assets/audio/flame.wav": "dde6eaa86444bf465ba096134de893f6aff3c0ad18223efb49deb6b70af57809",
+        "src/assets/audio/grenade.wav": "bcdde24b3c1edbd1b498d76e38bdccd0e2e71cbf02889e9e625c0c69a5b423d3",
+        "src/assets/audio/impact.wav": "8c9eef4888cea3dd17a24703d6bd76ceb9a05ff930c073dd52670e2344cb712b",
+        "src/assets/audio/ion.wav": "e7060769df26bd7236ffe151ac74162d089ca4c3eb43ec89ffb93cc70072bdfa",
+        "src/assets/audio/laser.wav": "da23dba7cc74a8b5947542024521d831629b560e7d9738e0a66f06abd366ca29",
+        "src/assets/audio/machinegun.wav": "e11b4f6bb4032b927bb1f8a829aec4bc56a412afe4edef974b4c05fc12f41863",
+        "src/assets/audio/magnetic.wav": "2436a879e68ad4b2725e60078ee80681b7cf8eb63bcdc3e2be579bbc4481b2d8",
+        "src/assets/audio/music_arena.ogg": "da381062335347b000753303043eb4ef0fe17af2194916e28f56212e909f64ea",
+        "src/assets/audio/music_victory.ogg": "e781e3e5cf18e40c06b7c289bdccef1d28918205fd83f9e4be44c7b521d45bb1",
+        "src/assets/audio/music_workshop.ogg": "3a9158e8ab69501955c7dacd6447f504a1cb5275440d181f9a99ab20f12f728d",
+        "src/assets/audio/octopus_anchor.wav": "c72eccd69861644fc75a60267cbd6e4468c53078588edb5af471210e29f5c040",
+        "src/assets/audio/octopus_bulkhead.wav": "1bece684519d3fe132817b3d6335bfc5483d5dab5a56f3210efd4d994d6a1d34",
+        "src/assets/audio/octopus_charge.wav": "3ea2c5421e6408ee0bb54db7070d6ec226614f2aeafbe04b966b1d5ae2151b00",
+        "src/assets/audio/octopus_clamp.wav": "4b38ad6737fedc27555b7a6a7802c1fc9934635af4385d6ecf5a4c3c75293f79",
+        "src/assets/audio/octopus_collapse.wav": "94d41473b588f69f56313423aec081d0eaa8fedeeae67f44e9ff823e9a620257",
+        "src/assets/audio/octopus_combo.wav": "de2f3aaa0f482e06323fc074c507498cbb8fe6be4c773d1d6f1292df0d22f758",
+        "src/assets/audio/octopus_cutter.wav": "9c12449f3aa4400767277a11d3478dcd759235ae340b00c5e77d0d479d4468f6",
+        "src/assets/audio/octopus_jet.wav": "5b219756c63d2c89cfb32f9ad727a6f1817a11d899317838272783332dbfe55e",
+        "src/assets/audio/octopus_repair.wav": "8f301fbfa34a3a3dc7fe3c15a09432e60fc22ab541164b2ffd61f2994736d807",
+        "src/assets/audio/octopus_servo.wav": "a6e5270615080f9c67492aa066fd6cfb65648746cc0d6cfbd654302dc5d126b2",
+        "src/assets/audio/octopus_shutdown.wav": "e04e81fd96691ceff6ef476b54ef54b8886e7a11218934c398b9c00640c5ee44",
+        "src/assets/audio/octopus_swarm.wav": "d03d707f32bcf3e06520d4040eaff9573e5524f9bfa11a12d6f36dfddb7caa7e",
+        "src/assets/audio/octopus_vortex.wav": "c01e78e8839f1bff941f13e478d611cd090d02020c9b8727ec785a03ec0cae97",
+        "src/assets/audio/octopus_whip.wav": "7625f0aa88f45d1e627fee01c153c9642a5b973123722e27d133c0f9cdddba18",
+        "src/assets/audio/plasma.wav": "53552ac40ad4492fe9882978e4bf142096b4b0e472214d0bc0cb0b37c8a3c0bf",
+        "src/assets/audio/repair.wav": "713bfccac90f97264d6936ae237bc50e6b0bf54701fbe76196e3627b3b54f8f2",
+        "src/assets/audio/robot_charge.wav": "7422741827e0370d578ba14dd73ffcc200becaff2620d4d207fc8d56c2b98e63",
+        "src/assets/audio/robot_dance_bass.wav": "e3c2e673a732381e040076a931ccc6e9d5d22df9fca36bbace737f1348e53627",
+        "src/assets/audio/robot_dance_chime.wav": "6335694f5b9eba9864a54626776cceb3f446bb6646755e76c0b145232bb998ba",
+        "src/assets/audio/robot_dance_tick.wav": "5750f623d9b52639715f16bc1f247b43cea14750bc7b8575a0470206dec1d3f3",
+        "src/assets/audio/robot_grump.wav": "05a9c681459beefaf30dd2419f5c4987134f510e900f9c569e37bf8d9188c515",
+        "src/assets/audio/robot_hover.wav": "2ebb0dd839fd5d6b46519f718409cf11494e4d9da0eaf7ff7ceee0e2eb28e387",
+        "src/assets/audio/robot_powerdown.wav": "80353a3013818a90025e9005989cb11bf4dfaf8fcc840260b0581c08c1e111c6",
+        "src/assets/audio/robot_reply_air.wav": "4cf972ee7983ae825f405259395984247632c0f5c0bb6ce3ffae0b6658b4d2f7",
+        "src/assets/audio/robot_reply_beast.wav": "a44fb906905ecbe8d5e57091276996bb89c4d1b02b431e344d874642c70feafd",
+        "src/assets/audio/robot_reply_bio.wav": "bffca3785819ca06bdc0d104ee5ee213d223314181a37a2473d48e245332882f",
+        "src/assets/audio/robot_reply_electric.wav": "b34697356628e2146fc4b29673243f806447c48e596fdfbffec7c4e1e675e86e",
+        "src/assets/audio/robot_reply_heavy.wav": "44261697dc4a7917a470ee91bd34be753656409b748eda52fc3ecb2e74375107",
+        "src/assets/audio/robot_reply_light.wav": "a4fad95b7f7e00a27b382de9a83d393860577c609d82053c778df979c50ca314",
+        "src/assets/audio/robot_reply_spectral.wav": "a2dd35d6e0d58419274ea26964454c09431841179bb5c58535cc55bbfede46a9",
+        "src/assets/audio/robot_servo.wav": "e150a8c861ef0b8b636832d80bcaf68aecc2d91161348987ebef70eb9b3d90d1",
+        "src/assets/audio/robot_step_heavy.wav": "70e565762a1cb845762b8344818d32af62a03126d2efd88279d73aafa5d98e3a",
+        "src/assets/audio/robot_surprise.wav": "de677f785bc55c5215d3c21bd9c17a08495f645dc38a8832a5305f59a8891aa6",
+        "src/assets/audio/robot_wheel.wav": "3b1700e78de5c02b437802cedcde942fff0753b82773c6df4a82fcb0dbab5867",
+        "src/assets/audio/rocket.wav": "1d85d5ea1a1628a685b8dd4d71762b6653c3c2a44165d77e7cad7d95dc1556f3",
+        "src/assets/audio/shield.wav": "86aa047bb58d947f0a4661ac9ef628b9993a1f71d52d12c8466bee15c8d8da55",
+        "src/assets/audio/sniper.wav": "34cf0f40f90d279842e2043cf1a86bac2cc1f9ebf252833909411469df7db05a",
+        "src/assets/audio/sword.wav": "0ed828295b5c46bed63700a2d92c6c17fdab07ab6c87f1778d202ffdcff61c5d",
+        "src/assets/audio/titan_bastion.wav": "9ca8457ba39fa7e6633c02c379c1e72dd9799de26bdce461ec826feb85f30af3",
+        "src/assets/audio/titan_hydraulic.wav": "4272b572da7bea5e828069528cfc8f58f2885daa094a2450e592739f09234ac5",
+        "src/assets/audio/titan_pressure.wav": "ecb9badcdc83918ee611a3b316b43d5958ba73258b9e4f0c0f9dba0d77aacdf0",
+        "src/assets/audio/titan_quake.wav": "b39482f2207677fa857b9f225804427c318c64b398c8bff871e297a4d0012866",
+        "src/assets/audio/titan_ram.wav": "4363b066aefca1150c084c0fd9350403ae58401a6f81e67220e55342b0bac0d0",
+        "src/assets/audio/titan_rumble.wav": "a1990d195e2cd2274827209b8e97eeaf566b172fdb387488dab76e0fbb69941d",
+        "src/assets/audio/titan_shutdown.wav": "79fd5498744472d438f659fd972bada26a69ded0eb804da373b8ba93d267d51d",
+        "src/assets/audio/titan_step.wav": "f23cd317b4685a6e60e6ed7c45229a77584419084df599456b67ab4c9276faa9",
+        "src/assets/audio/victory.wav": "498a401f404a61413f1a1b31cbdfef7058458cdfbd3aeedcabd823d82eca5463",
+        "src/assets/audio/volt_charge.wav": "87b7bde735e9bb1d3f7436f06d7f160459f2bac4a03f98a0548e80449842a00f",
+        "src/assets/audio/volt_pulse.wav": "bc6c1f0c2a84bae5ba17a507ecead44dfeb5e1d205b8f4c87da3d07136ff39b5",
+        "src/assets/audio/volt_shutdown.wav": "08a98d46bf262abec75852acb0fbd33a11dbde2c9165924f0a7c27e5793a3f39",
+        "src/assets/audio/volt_storm.wav": "5f6b9fa314471a56e1e7b91196fc52156bf68bc1bb5d968903d46fe47aa733c5",
+        "src/assets/boost.png": "da5b6c131c2c49f7e36b30c18313fcbc034b6614cdbcdcfceeb9b4cf59d1e70d",
+        "src/assets/config/billing.json": "b935e9ff93e5893495e39435c7b454f96172d33fd002262df99972c212451a8b",
+        "src/assets/config/network.json": "51c97194ee23c500bf4a679a92b14bcae5551383dcad6d0d9b17650362daa638",
+        "src/assets/icon.png": "f95c40f73e9c789864d93c7c85b1ac40e70f7a4933720e986e94b4c38b936537",
+        "src/assets/image2.png": "79434826b7f6504fd1e904a38c53c87194096d27aa5a747fcbb4c5eea2cd5951",
+        "src/assets/image3.png": "503c9ad853734f3bc4e7c5278c9f5537e5a4f3ae1330c849e43b16558253ea00",
+        "src/assets/image4.png": "2ca5ea03d8e2c750ed678f565bea7b9ccf664a905b79e51335c9ffc99fa98cdc",
+        "src/assets/image5.png": "2a01611813e5bafb0b9ecbc999167713fed5f796a95bbfb9566ec9e0865a6ae0",
+        "src/assets/robot2.png": "9cb9df9d65767cc0857de55b8e3b141b674381b483dad5930f1b7ac018303e72",
+        "src/assets/splash_android.png": "f95c40f73e9c789864d93c7c85b1ac40e70f7a4933720e986e94b4c38b936537",
+        "src/assets/tap.png": "7c82a4c9dcc346709b5ce4f341c90f540e35a045d50afbe8d0af702ef2c22dbd",
+        "src/assets/workshop_0.svg": "4c8efadd8c45bf7ce6b552fb7aba8e85b501393e75f1c8edcfbe8e7bf0106839",
+        "src/assets/workshop_1.svg": "be48ffb814038859f12d1fd9dbfa2596bbfa5d8fe1849b65726d72ed64dbba58",
+        "src/assets/workshop_2.svg": "2b62e15e3bd564286c7347176f43fd94d421f8dfd816b24d221eae41e1dd4a87",
+        "src/assets/workshop_3.svg": "409a4e4bec27d2ff9e84a460552162540c4beb2f645fd1bd5786f886e7167cd0",
+        "src/assets/workshop_4.svg": "04d7aab61546ea4a60f69c78b2fd8b876e24b8965f602cf04c39824fb967eed2",
+        "src/assets/workshop_5.svg": "8d7035b66f63baa5a224b5c80ae1cfcf9300e4b95bebcc364671050889c22e69",
+        "src/battle_ui.py": "82cd5c7b9a0693acb893e826f4bc808bf80be672589092332f70766b2962f838",
+        "src/billing.py": "30ae3140da87844b0e25164917f9674b968b205849077f7af07101c8ccfaa9e9",
+        "src/collection_progress.py": "f4db7a9065897f9c09a8d63a8aa39a63fb983c58c316ac312ffa354d4ce693db",
+        "src/collection_ui.py": "b63d4ac320a97061c8672426d52da5a70b54a82d9bc4ac536e31d53ca7173224",
+        "src/combat_info.py": "7419d3e50c1fc4c045525d1ea044e261eb435e3349ba4860b59341836ccd2347",
+        "src/combat_rules.py": "861c3e5757c1abd9ba21f0a6d0b2dfe68651090edf3891b6cf7bf3d1fa81832a",
+        "src/config.py": "a86d9092d91796f60df0dc0cfc9d5b5a80578c8f6e4e7f375f5fdae4661a12b6",
+        "src/cosmetic_catalog.py": "04830d1873888a62fadcc70a6766a8855d11737e365eedc595526ec8268544eb",
+        "src/desktop_startup.py": "3fda370d12d0128d0c5e97045ef69dc3f196900f23fe04baa2ead2d3e30a77a5",
+        "src/display_mode.py": "0814e361781d0f61332085927e05f493730333c8df2b859c3b6180342cfcf05c",
+        "src/equipment_catalog.py": "1ef6ef453f02658557dce4070dc4a2c24dba8bf315a5018ad6aefb1a9a662bb8",
+        "src/feature_screens.py": "2fa97d5cb9487485677cf70ee9b5b0dac92e2a569927232cadb7c09020a08871",
+        "src/fix.py": "dc4912b71c794173b078a54fb81429ff37d3b6efe67da1101990422aaa823ea2",
+        "src/game_countdown.py": "f092bbb7806a3e165afbdc507d6bf270d087633e77ebb65cca341c8fa571785b",
+        "src/game_music.py": "f4613aa541c54d3834fee9b34fbc0929657702036a541862cab3c9b670291a3e",
+        "src/game_session.py": "37afd0b222b90a7daf0512afb7b47bc4883e92f0f0d34d7baa581389873f6a64",
+        "src/game_ui.py": "06665ac366c53482670be8c5a3cfa9a071fe7444ad58ff877770b2f3f8d95cd7",
+        "src/gameplay.py": "2c1afeb8cd0ae67dc08a0ff4a68c2f57e78f7e0adbb72f759d644ed3faad31c4",
+        "src/leaderboard.py": "36d18bbc399e0bb61738b10fae27ea61abc4e867b29f0f0e9a7d3395de8b439d",
+        "src/leaderboard_screen.py": "d9d307b26dd0080156ecafe259e3be1be86bf1028a7a5c158b06efdacc1351ef",
+        "src/local_store.py": "63f21434a9d587a48510e7661ccbb75f3d7f86a4ef8b4bf375e29d9477f57751",
+        "src/main.py": "69bb5b87ededde54d6b7b9abffdc3073a747873c339071e73670cacb1575fbab",
+        "src/main_screen.py": "c55b43d904654f70bff52e32d8150d495987ece26f6bd4f6aa7b6a3bec63c484",
+        "src/network_config.py": "6204e284a4031f5298c7538f1f92b55590ee33dcc0ecc6028c699ee56380b333",
+        "src/online_arena.py": "278df60b129f242d5ac280dc47f1fb19d4d8ec573ab92a441eafc51c1aec0483",
+        "src/online_focus.py": "cf09d1d31d73aeb1499fa7c7a82f8b49b33b51e29f155a41954c5ecac68e40f8",
+        "src/online_ui.py": "7016ae53d7584c788d67505246306aeb412a0699b728e8996e8559fa01f95a92",
+        "src/profile_screen.py": "2c4538c5a63ce78f7abc21ffe81c1f5d78987ae62beb7975df934dc3533a9845",
+        "src/progression.py": "307e3bc7b832f6dceb707aefed0f9cda5c37f483826d9c053c6051a6af96e17b",
+        "src/progression_ui.py": "e1c621774f9c9774791867e8cc8d818c65ba7d626533570ef3af0ac712e328e3",
+        "src/rewarded_ads.py": "0d473a7cd967905e8da3baa17782d1f610de360713f84528ca8dad46a03f2581",
+        "src/robot_abilities.py": "6c6cce1d863ad2b6728fe1bec65a0d5b7b9974095177de0cd21f12b01af15b70",
+        "src/robot_arena.py": "2923787a23a2f8bc35dc47d6fb38b7943240dc1e72f4fdbaaa2ef80d40e1064c",
+        "src/robot_care_ui.py": "969f8e9aec9d6eaafd7a45d17ffe1d9aaa3049129548dcb87fb9269db2612ae4",
+        "src/robot_catalog.py": "f520cd410978ec043736a8568d7b2a014b6682e733133de5d57c7d35ce761f6a",
+        "src/robot_designs.py": "4f64438bc9f01510d94dae48b4f469d2f078d150c89dd3e02646006a4c25276d",
+        "src/robot_motion.py": "f3d372b6733378ae2a946a75881f282081f56933fdd2ec86a38c706d83d44eb9",
+        "src/robot_tactics.py": "ea3cc221c44056e5697ed3ff35b1c09abdd4878637bd727ece1ed3c98e05e300",
+        "src/robot_ui.py": "f1011d00fb4f54c544577becad76002c7d86e7cc66449de378bdfdca32631203",
+        "src/scene_focus.py": "f260be79bdae7f2b33b9e4d53fef441771b24691559f94efa1b905ddb0407008",
+        "src/season_catalog.py": "4cddeebf4855d7cc700848618ada0be868dfb77d2341a7334487536f04effe11",
+        "src/shop_screen.py": "cc92ef646000022158049f3bf0b870ba5b70d9c994d662c2eceacce40eace5f0",
+        "src/some.py": "cbfa204924b4e408e3dcf394dfeec56e6c81c8160385dd4b25581fc5967135cc",
+        "src/ui_shared.py": "d7aa62f4da907c4a5356c5b346c0c8b9093c9cd9d9c39c4a138ec39859535823"
+      },
+      "all_82_audio_preserved": true,
+      "all_32_combat_rows_preserved": true,
+      "server_progress_and_combat_rules_preserved": true,
+      "all_portraits_preserved": true,
+      "combat_durations_and_releases_preserved": true,
+      "shared_target_is_inspection_only": true,
+      "new_audio": {
+        "src/assets/audio/octopus_press.wav": {
+          "bytes": 28708,
+          "sha256": "855259e019deac77df53b736074aa606a5d9e196ff70055a10d86fcf32d693d5",
+          "seconds": 0.6499773242630386
+        },
+        "src/assets/audio/showroom_blast.wav": {
+          "bytes": 52964,
+          "sha256": "d23a8dd29371294e2c8785ff5f28f68ecc9d48c730764ccdff0125370fb10943",
+          "seconds": 1.2
+        },
+        "src/assets/audio/showroom_break.wav": {
+          "bytes": 35324,
+          "sha256": "5655201bc8fa3c60a608af6e432b0ba0be4582ac613ce1186c7c12674978a82b",
+          "seconds": 0.8
+        },
+        "src/assets/audio/showroom_rebuild.wav": {
+          "bytes": 44144,
+          "sha256": "714ccc8ca629e9f3f215b39e972db4c5f07213469553ad6b90c39e3b0d1d0bdb",
+          "seconds": 1.0
+        }
+      }
+    },
+    "apk": {
+      "bytes": 185116665,
+      "sha256": "c0704972d9058af28a0e5a02143694e628dfb5ef820e5d657363b99bb44a43e3",
+      "native_markers": {
+        "arm64-v8a": [
+          "showroomFinishers",
+          "paintShowroomTarget",
+          "ShowroomFinishState",
+          "octPress",
+          "showroom_blast",
+          "octopus_press"
+        ],
+        "armeabi-v7a": [
+          "showroomFinishers",
+          "paintShowroomTarget",
+          "ShowroomFinishState",
+          "octPress",
+          "showroom_blast",
+          "octopus_press"
+        ],
+        "x86_64": [
+          "showroomFinishers",
+          "paintShowroomTarget",
+          "ShowroomFinishState",
+          "octPress",
+          "showroom_blast",
+          "octopus_press"
+        ]
+      },
+      "assets": {
+        "assets/animation/game_robot.riv": "4e01c982c53d7704e6dce14b62094bc74118cd53304df0975ce63a9a4b7cb8fd",
+        "assets/audio/aim.wav": "b6dd187d16b50823936b79bfbfba8d0f490117f9a0dac37c50f0b73a874e9c89",
+        "assets/audio/blaster.wav": "81ce1bccd685deaa82bef0ad586a7e881c6f08adf5fe821642046c6bb35bfd14",
+        "assets/audio/cobra_acid.wav": "a1b20e7251b40485cffda13c91c8ff3d538eed5edad301749f4c795cd5815e2a",
+        "assets/audio/cobra_bite.wav": "cd847452b2172bc8320324052c7c24e5f45f4a3a43d4f025f6e55398922077cf",
+        "assets/audio/cobra_charge.wav": "112405a72dddb1a0607b8611903e0c30d06b91ba28df9db70c08ffea9d043802",
+        "assets/audio/cobra_crush.wav": "000dd6710f57177b210154e7aacd74a69d339e30ce40895f9f1790d5ce88cf24",
+        "assets/audio/cobra_hiss.wav": "86081e47bedc6e034432fd561bf5792d704f03c35781169a9ff810f56cc91c8f",
+        "assets/audio/cobra_lock.wav": "f97bcbaf6bb5c8eba73a36187bf06d47005cbf89ae66ed31a68720f9f2845e61",
+        "assets/audio/cobra_servo.wav": "d0b9318dc2a83327ea788b815153fda42f87510d2f508c01b24c5cda48c68299",
+        "assets/audio/cobra_shutdown.wav": "13d0c48ec1b9f91cf9fc5a58fb63247b02f5fac71fbbcb70b53a50b444116ddc",
+        "assets/audio/cobra_slide.wav": "228abf96385ee3f00270bbc3418d2e789102f43befe472a6b6cbf14a9fa8a31e",
+        "assets/audio/cobra_spit.wav": "cff1281bd31f96accd69a0ae3964cb99f7cfce7a53f0a25d685e51815324d55b",
+        "assets/audio/cobra_whip.wav": "de65fbfe4f9b2290b43b2a75ff25911ed6617aed4d0dae281cbd5d11f8af7b2c",
+        "assets/audio/cryo.wav": "471d923d823daa877e2740532518731d539d0077ac5bb5e574e697865b38a2ce",
+        "assets/audio/deploy.wav": "f8952b86effa3b9b8243912585f01a44812bff3ed8b03ab30b32054e33cf12e4",
+        "assets/audio/disc.wav": "17cd3a9d6b862e3b323934e549d92cd3753ffc43cddb7fed5c403dbe797d7298",
+        "assets/audio/drill.wav": "53b2b64174435cd4fbc6e4d19508b71b6071f878eb845ea415a3fec1b4271a1a",
+        "assets/audio/drone.wav": "19d136b6933f8e6e5abd18599f122bfa975ec2d711459de2840794a3561ad304",
+        "assets/audio/electric.wav": "066270e297e1de15e781917a23af1cc061c50a1b636616ab81fe57c93b0cc6aa",
+        "assets/audio/emp.wav": "7205c6bf7f67110200dacfcf58e66792cc28a9ff780c41b8e56a4788321b1bde",
+        "assets/audio/feed.wav": "b15476419135a15326ad9a5191a0ed193b41b4e7f2bdc3f1cf83ba7995fcb82f",
+        "assets/audio/flame.wav": "dde6eaa86444bf465ba096134de893f6aff3c0ad18223efb49deb6b70af57809",
+        "assets/audio/grenade.wav": "bcdde24b3c1edbd1b498d76e38bdccd0e2e71cbf02889e9e625c0c69a5b423d3",
+        "assets/audio/impact.wav": "8c9eef4888cea3dd17a24703d6bd76ceb9a05ff930c073dd52670e2344cb712b",
+        "assets/audio/ion.wav": "e7060769df26bd7236ffe151ac74162d089ca4c3eb43ec89ffb93cc70072bdfa",
+        "assets/audio/laser.wav": "da23dba7cc74a8b5947542024521d831629b560e7d9738e0a66f06abd366ca29",
+        "assets/audio/machinegun.wav": "e11b4f6bb4032b927bb1f8a829aec4bc56a412afe4edef974b4c05fc12f41863",
+        "assets/audio/magnetic.wav": "2436a879e68ad4b2725e60078ee80681b7cf8eb63bcdc3e2be579bbc4481b2d8",
+        "assets/audio/music_arena.ogg": "da381062335347b000753303043eb4ef0fe17af2194916e28f56212e909f64ea",
+        "assets/audio/music_victory.ogg": "e781e3e5cf18e40c06b7c289bdccef1d28918205fd83f9e4be44c7b521d45bb1",
+        "assets/audio/music_workshop.ogg": "3a9158e8ab69501955c7dacd6447f504a1cb5275440d181f9a99ab20f12f728d",
+        "assets/audio/octopus_anchor.wav": "c72eccd69861644fc75a60267cbd6e4468c53078588edb5af471210e29f5c040",
+        "assets/audio/octopus_bulkhead.wav": "1bece684519d3fe132817b3d6335bfc5483d5dab5a56f3210efd4d994d6a1d34",
+        "assets/audio/octopus_charge.wav": "3ea2c5421e6408ee0bb54db7070d6ec226614f2aeafbe04b966b1d5ae2151b00",
+        "assets/audio/octopus_clamp.wav": "4b38ad6737fedc27555b7a6a7802c1fc9934635af4385d6ecf5a4c3c75293f79",
+        "assets/audio/octopus_collapse.wav": "94d41473b588f69f56313423aec081d0eaa8fedeeae67f44e9ff823e9a620257",
+        "assets/audio/octopus_combo.wav": "de2f3aaa0f482e06323fc074c507498cbb8fe6be4c773d1d6f1292df0d22f758",
+        "assets/audio/octopus_cutter.wav": "9c12449f3aa4400767277a11d3478dcd759235ae340b00c5e77d0d479d4468f6",
+        "assets/audio/octopus_jet.wav": "5b219756c63d2c89cfb32f9ad727a6f1817a11d899317838272783332dbfe55e",
+        "assets/audio/octopus_press.wav": "855259e019deac77df53b736074aa606a5d9e196ff70055a10d86fcf32d693d5",
+        "assets/audio/octopus_repair.wav": "8f301fbfa34a3a3dc7fe3c15a09432e60fc22ab541164b2ffd61f2994736d807",
+        "assets/audio/octopus_servo.wav": "a6e5270615080f9c67492aa066fd6cfb65648746cc0d6cfbd654302dc5d126b2",
+        "assets/audio/octopus_shutdown.wav": "e04e81fd96691ceff6ef476b54ef54b8886e7a11218934c398b9c00640c5ee44",
+        "assets/audio/octopus_swarm.wav": "d03d707f32bcf3e06520d4040eaff9573e5524f9bfa11a12d6f36dfddb7caa7e",
+        "assets/audio/octopus_vortex.wav": "c01e78e8839f1bff941f13e478d611cd090d02020c9b8727ec785a03ec0cae97",
+        "assets/audio/octopus_whip.wav": "7625f0aa88f45d1e627fee01c153c9642a5b973123722e27d133c0f9cdddba18",
+        "assets/audio/plasma.wav": "53552ac40ad4492fe9882978e4bf142096b4b0e472214d0bc0cb0b37c8a3c0bf",
+        "assets/audio/repair.wav": "713bfccac90f97264d6936ae237bc50e6b0bf54701fbe76196e3627b3b54f8f2",
+        "assets/audio/robot_charge.wav": "7422741827e0370d578ba14dd73ffcc200becaff2620d4d207fc8d56c2b98e63",
+        "assets/audio/robot_dance_bass.wav": "e3c2e673a732381e040076a931ccc6e9d5d22df9fca36bbace737f1348e53627",
+        "assets/audio/robot_dance_chime.wav": "6335694f5b9eba9864a54626776cceb3f446bb6646755e76c0b145232bb998ba",
+        "assets/audio/robot_dance_tick.wav": "5750f623d9b52639715f16bc1f247b43cea14750bc7b8575a0470206dec1d3f3",
+        "assets/audio/robot_grump.wav": "05a9c681459beefaf30dd2419f5c4987134f510e900f9c569e37bf8d9188c515",
+        "assets/audio/robot_hover.wav": "2ebb0dd839fd5d6b46519f718409cf11494e4d9da0eaf7ff7ceee0e2eb28e387",
+        "assets/audio/robot_powerdown.wav": "80353a3013818a90025e9005989cb11bf4dfaf8fcc840260b0581c08c1e111c6",
+        "assets/audio/robot_reply_air.wav": "4cf972ee7983ae825f405259395984247632c0f5c0bb6ce3ffae0b6658b4d2f7",
+        "assets/audio/robot_reply_beast.wav": "a44fb906905ecbe8d5e57091276996bb89c4d1b02b431e344d874642c70feafd",
+        "assets/audio/robot_reply_bio.wav": "bffca3785819ca06bdc0d104ee5ee213d223314181a37a2473d48e245332882f",
+        "assets/audio/robot_reply_electric.wav": "b34697356628e2146fc4b29673243f806447c48e596fdfbffec7c4e1e675e86e",
+        "assets/audio/robot_reply_heavy.wav": "44261697dc4a7917a470ee91bd34be753656409b748eda52fc3ecb2e74375107",
+        "assets/audio/robot_reply_light.wav": "a4fad95b7f7e00a27b382de9a83d393860577c609d82053c778df979c50ca314",
+        "assets/audio/robot_reply_spectral.wav": "a2dd35d6e0d58419274ea26964454c09431841179bb5c58535cc55bbfede46a9",
+        "assets/audio/robot_servo.wav": "e150a8c861ef0b8b636832d80bcaf68aecc2d91161348987ebef70eb9b3d90d1",
+        "assets/audio/robot_step_heavy.wav": "70e565762a1cb845762b8344818d32af62a03126d2efd88279d73aafa5d98e3a",
+        "assets/audio/robot_surprise.wav": "de677f785bc55c5215d3c21bd9c17a08495f645dc38a8832a5305f59a8891aa6",
+        "assets/audio/robot_wheel.wav": "3b1700e78de5c02b437802cedcde942fff0753b82773c6df4a82fcb0dbab5867",
+        "assets/audio/rocket.wav": "1d85d5ea1a1628a685b8dd4d71762b6653c3c2a44165d77e7cad7d95dc1556f3",
+        "assets/audio/shield.wav": "86aa047bb58d947f0a4661ac9ef628b9993a1f71d52d12c8466bee15c8d8da55",
+        "assets/audio/showroom_blast.wav": "d23a8dd29371294e2c8785ff5f28f68ecc9d48c730764ccdff0125370fb10943",
+        "assets/audio/showroom_break.wav": "5655201bc8fa3c60a608af6e432b0ba0be4582ac613ce1186c7c12674978a82b",
+        "assets/audio/showroom_rebuild.wav": "714ccc8ca629e9f3f215b39e972db4c5f07213469553ad6b90c39e3b0d1d0bdb",
+        "assets/audio/sniper.wav": "34cf0f40f90d279842e2043cf1a86bac2cc1f9ebf252833909411469df7db05a",
+        "assets/audio/sword.wav": "0ed828295b5c46bed63700a2d92c6c17fdab07ab6c87f1778d202ffdcff61c5d",
+        "assets/audio/titan_bastion.wav": "9ca8457ba39fa7e6633c02c379c1e72dd9799de26bdce461ec826feb85f30af3",
+        "assets/audio/titan_hydraulic.wav": "4272b572da7bea5e828069528cfc8f58f2885daa094a2450e592739f09234ac5",
+        "assets/audio/titan_pressure.wav": "ecb9badcdc83918ee611a3b316b43d5958ba73258b9e4f0c0f9dba0d77aacdf0",
+        "assets/audio/titan_quake.wav": "b39482f2207677fa857b9f225804427c318c64b398c8bff871e297a4d0012866",
+        "assets/audio/titan_ram.wav": "4363b066aefca1150c084c0fd9350403ae58401a6f81e67220e55342b0bac0d0",
+        "assets/audio/titan_rumble.wav": "a1990d195e2cd2274827209b8e97eeaf566b172fdb387488dab76e0fbb69941d",
+        "assets/audio/titan_shutdown.wav": "79fd5498744472d438f659fd972bada26a69ded0eb804da373b8ba93d267d51d",
+        "assets/audio/titan_step.wav": "f23cd317b4685a6e60e6ed7c45229a77584419084df599456b67ab4c9276faa9",
+        "assets/audio/victory.wav": "498a401f404a61413f1a1b31cbdfef7058458cdfbd3aeedcabd823d82eca5463",
+        "assets/audio/volt_charge.wav": "87b7bde735e9bb1d3f7436f06d7f160459f2bac4a03f98a0548e80449842a00f",
+        "assets/audio/volt_pulse.wav": "bc6c1f0c2a84bae5ba17a507ecead44dfeb5e1d205b8f4c87da3d07136ff39b5",
+        "assets/audio/volt_shutdown.wav": "08a98d46bf262abec75852acb0fbd33a11dbde2c9165924f0a7c27e5793a3f39",
+        "assets/audio/volt_storm.wav": "5f6b9fa314471a56e1e7b91196fc52156bf68bc1bb5d968903d46fe47aa733c5",
+        "assets/art/portraits/aegis.svg": "3934ac780ec637f3ff41086e7360804ce4aec9d56e19320409f9e04d426f679d",
+        "assets/art/portraits/arachna.svg": "043f44b58a4ad3b69e996403fb362a0c000dd1d56389c524ae3e4240fc603181",
+        "assets/art/portraits/atlas.svg": "48a9195fa1220ab486bc2708f3c899470adae80daf6d36b15b029ff9e07f282d",
+        "assets/art/portraits/cerberus.svg": "5cd482bd19c563ca642e15e7d3d3eec3630807a577279eb14f1aa46ce8d699da",
+        "assets/art/portraits/chameleon.svg": "64a5f2a1d425a25a1cc448b9385261a6dd1103cb36d65ce5b8917b6319eb5181",
+        "assets/art/portraits/chronos.svg": "5f044d19e293c695aa4d56c30d339df84d5612a9243262ec5f3f6bc74cba149f",
+        "assets/art/portraits/cobra.png": "1361f84b1f7406faee1d9d98482a15e39fea75a1e95c8f6c7b4035e1e588b909",
+        "assets/art/portraits/cobra.svg": "e8f424c4cfc505a63fff2eeb040e82cf92e81311a586a3532ead9a265003ad4e",
+        "assets/art/portraits/cyclops.svg": "0e2c5ad564559a583d3b5d045afa942b49a840f1988c231ffe75371312fa487d",
+        "assets/art/portraits/driller.svg": "d2cb6604b26b9b6b9ee7d6927f907f6c7688fede2e4ee3c567abc0195335effc",
+        "assets/art/portraits/falcon.svg": "265157a5d4ccdf46775c03c3f2c36681d214adb8caf19fe46391cc42aba3d1b7",
+        "assets/art/portraits/flora.svg": "255bbd364861128e35c829a10380708de8f4bcf4f8641a2e2875da81238482c1",
+        "assets/art/portraits/forge.svg": "ab43206471c11f1abe0ae04206a39b600671a1d6721a2e3762d0a29d385e1e24",
+        "assets/art/portraits/glacier.svg": "f753b34e997a0423f329e4ef612d8c58d6ad369df6f939f9899a866e1859c4df",
+        "assets/art/portraits/goliath.svg": "068176d64c87f45030e436f81dd3fb8a8911866aa8391e654f74be8742bedb89",
+        "assets/art/portraits/guardian.svg": "cbfdc5bfbe8157b6493b8d84271216f5af603b0302e14366bd77a5237bdf7abd",
+        "assets/art/portraits/magneto.svg": "f1b6a98e273ef508f7ce229b73c3a5203a7d619765eb04209ed56a47ea325587",
+        "assets/art/portraits/medic.svg": "43dccd65bfc67de01d70170eece5bee341c95330e16b3fb99dde54fa0212995e",
+        "assets/art/portraits/ninja.svg": "9006375b72b8325bd3d54028eb5b85c1de3cb5b882f458a542f98caeee4840b5",
+        "assets/art/portraits/nova.svg": "097816495edf36ca5a9a52c0c26c75554175dbfc92df1648b5ff813b22a5b749",
+        "assets/art/portraits/octopus.png": "6ce4fe1dfe0178019298afbb2f55ceca48551038194c4080879b83805e18b360",
+        "assets/art/portraits/octopus.svg": "96c3f1127fbcd0c19581cd3fb943b25192c7a80eea8a259471d134c89e170880",
+        "assets/art/portraits/omega.svg": "40261fade7c94bad7485c9b2ca3929547fb3fa20718f3be7b6887884d9d71112",
+        "assets/art/portraits/orbit.svg": "21cb0cc32e8221c7010007b812e47f4297110ef6b8da5010ebe3efaff70ddf3d",
+        "assets/art/portraits/phantom.svg": "b8b286b8fb8531247b359fe515d4f3eefb185b105c2a9df338d918b5b5f0dd93",
+        "assets/art/portraits/phoenix.svg": "9a6b6503587d10bfcfa5342ae94cd5e1a36ec7812c06b73d7af61ee417a7f3d4",
+        "assets/art/portraits/rocketeer.svg": "15aa9753999c2b39a56e9013e550d4f58d27b7c4504059882a6a956a90d920c8",
+        "assets/art/portraits/scarab.svg": "9f7cdabd8e5bf78d9d47a9a8994908be95245e5834520d786aae26cc58575d13",
+        "assets/art/portraits/solar.svg": "25af15ff3a2932b8c36c0b8580657bdd19f4333f1f4f947946e3cafc50e1b453",
+        "assets/art/portraits/spark.svg": "74bd05558b0b9746c267e277e0ee24e319403008af06d79df1aac99ff47b0776",
+        "assets/art/portraits/specter.svg": "e4a4c6c72a338ba1101ed19600346c656757b1bdb74354c55bf7356a2641e0b6",
+        "assets/art/portraits/storm.svg": "b9833a51b9dc257f1043ad5bd9c42e12efa5757ee01c52af867eb3dac8215467",
+        "assets/art/portraits/titan.svg": "abfc500b6c9d9bff2ac59f8a55973a555f10810e92f204a6e5e7d283da2de93e",
+        "assets/art/portraits/volt.svg": "000c99ba7b3d029ebe7b9e5236422652a5a4121ee9fe629ba1a9e0b0de5d49d4"
+      }
+    }
+  },
+  "desktop_performance": {
+    "before-workshop": {
+      "platform": "Windows Chrome headless / Flutter profile",
+      "measurement": "Flutter FrameTiming, rolling 120 records; four initial reports excluded; duplicate vsync records removed from FPS",
+      "samples_after_warmup": 26,
+      "median_unique_vsync_fps": 118.04970252954448,
+      "minimum_unique_vsync_fps": 87.60951188986233,
+      "median_raw_fps": 118.04970252954448,
+      "maximum_ui_p95_ms": 7.3,
+      "maximum_raster_p95_ms": 4.3,
+      "viewport": [
+        390,
+        844
+      ],
+      "flutter_errors": [],
+      "physical_android_tested": false,
+      "limitations": "One desktop run, overlapping rolling windows. Does not establish Android FPS, thermal stability or long-session performance.",
+      "first_render": {
+        "python_first_render_ms": 104.1372999898158
+      },
+      "python_import": {
+        "import_ms": 377.3107000015443,
+        "flet": "1.1.2",
+        "flet_module": "C:\\Clicker\\.venv\\Lib\\site-packages\\flet\\__init__.py",
+        "main_source": "C:\\Clicker\\.cache\\showroom-v49\\baseline\\src\\main.py",
+        "robot": "octopus"
+      },
+      "first_native_paint": {
+        "robot": "octopus",
+        "enemy": "",
+        "renderer": "flutter",
+        "model_renderer": "flutter-canvas-articulated",
+        "rig_load_ms": 0,
+        "model_warm_ms": 440.2,
+        "since_session_ms": 724.9602999945637
+      },
+      "dpr": 3,
+      "capture": "showroom-v49-confirm-before-workshop",
+      "memory": {
+        "measurement": "Windows Chrome process-tree working/private bytes and CDP JS heap snapshots; includes browser/renderer overhead, not Android or Dart-only memory",
+        "samples": [
+          {
+            "elapsed_seconds": 10.54,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 909258752,
+            "chrome_private_bytes": 789893120,
+            "js_heap_used_bytes": 70109220
+          },
+          {
+            "elapsed_seconds": 21.09,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 921796608,
+            "chrome_private_bytes": 829976576,
+            "js_heap_used_bytes": 77318360
+          },
+          {
+            "elapsed_seconds": 31.63,
+            "chrome_processes": 8,
+            "chrome_rss_bytes": 892006400,
+            "chrome_private_bytes": 866021376,
+            "js_heap_used_bytes": 58524064
+          }
+        ],
+        "max_chrome_rss_bytes": 921796608,
+        "max_chrome_private_bytes": 866021376
+      }
+    },
+    "after-workshop": {
+      "platform": "Windows Chrome headless / Flutter profile",
+      "measurement": "Flutter FrameTiming, rolling 120 records; four initial reports excluded; duplicate vsync records removed from FPS",
+      "samples_after_warmup": 26,
+      "median_unique_vsync_fps": 118.51021521372607,
+      "minimum_unique_vsync_fps": 84.27762039660058,
+      "median_raw_fps": 118.51021521372607,
+      "maximum_ui_p95_ms": 8.1,
+      "maximum_raster_p95_ms": 5,
+      "viewport": [
+        390,
+        844
+      ],
+      "flutter_errors": [],
+      "physical_android_tested": false,
+      "limitations": "One desktop run, overlapping rolling windows. Does not establish Android FPS, thermal stability or long-session performance.",
+      "first_render": {
+        "python_first_render_ms": 109.67879999952856
+      },
+      "python_import": {
+        "import_ms": 356.65159999916796,
+        "flet": "1.1.2",
+        "flet_module": "C:\\Clicker\\.venv\\Lib\\site-packages\\flet\\__init__.py",
+        "main_source": "C:\\Clicker\\src\\main.py",
+        "robot": "octopus"
+      },
+      "first_native_paint": {
+        "robot": "octopus",
+        "enemy": "",
+        "renderer": "flutter",
+        "model_renderer": "flutter-canvas-articulated",
+        "rig_load_ms": 0,
+        "model_warm_ms": 448.8,
+        "since_session_ms": 742.9864000005182
+      },
+      "dpr": 3,
+      "capture": "showroom-v49-confirm-after-workshop",
+      "memory": {
+        "measurement": "Windows Chrome process-tree working/private bytes and CDP JS heap snapshots; includes browser/renderer overhead, not Android or Dart-only memory",
+        "samples": [
+          {
+            "elapsed_seconds": 10.56,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 916111360,
+            "chrome_private_bytes": 791212032,
+            "js_heap_used_bytes": 60389876
+          },
+          {
+            "elapsed_seconds": 21.12,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 943181824,
+            "chrome_private_bytes": 875532288,
+            "js_heap_used_bytes": 63067000
+          },
+          {
+            "elapsed_seconds": 31.64,
+            "chrome_processes": 8,
+            "chrome_rss_bytes": 816111616,
+            "chrome_private_bytes": 803741696,
+            "js_heap_used_bytes": 62149328
+          }
+        ],
+        "max_chrome_rss_bytes": 943181824,
+        "max_chrome_private_bytes": 875532288
+      }
+    },
+    "before-combat": {
+      "platform": "Windows Chrome headless / Flutter profile",
+      "measurement": "Flutter FrameTiming, rolling 120 records; four initial reports excluded; duplicate vsync records removed from FPS",
+      "samples_after_warmup": 25,
+      "median_unique_vsync_fps": 101.12168592794018,
+      "minimum_unique_vsync_fps": 65.73496105617853,
+      "median_raw_fps": 101.12168592794018,
+      "maximum_ui_p95_ms": 9.801,
+      "maximum_raster_p95_ms": 8.299,
+      "viewport": [
+        844,
+        390
+      ],
+      "flutter_errors": [],
+      "physical_android_tested": false,
+      "limitations": "One desktop run, overlapping rolling windows. Does not establish Android FPS, thermal stability or long-session performance.",
+      "first_render": {
+        "python_first_render_ms": 369.71870000706986
+      },
+      "python_import": {
+        "import_ms": 338.0140999943251,
+        "flet": "1.1.2",
+        "flet_module": "C:\\Clicker\\.venv\\Lib\\site-packages\\flet\\__init__.py",
+        "main_source": "C:\\Clicker\\.cache\\showroom-v49\\baseline\\src\\main.py",
+        "robot": "octopus"
+      },
+      "first_native_paint": {
+        "robot": "octopus",
+        "enemy": "spark",
+        "renderer": "rive",
+        "model_renderer": "flutter-canvas-articulated",
+        "rig_load_ms": 553.301,
+        "since_session_ms": 1698.917600006098
+      },
+      "dpr": 2,
+      "capture": "showroom-v49-confirm-before-combat",
+      "memory": {
+        "measurement": "Windows Chrome process-tree working/private bytes and CDP JS heap snapshots; includes browser/renderer overhead, not Android or Dart-only memory",
+        "samples": [
+          {
+            "elapsed_seconds": 10.23,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 930127872,
+            "chrome_private_bytes": 955092992,
+            "js_heap_used_bytes": 60008996
+          },
+          {
+            "elapsed_seconds": 20.49,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 1128812544,
+            "chrome_private_bytes": 1117511680,
+            "js_heap_used_bytes": 58563476
+          },
+          {
+            "elapsed_seconds": 30.73,
+            "chrome_processes": 8,
+            "chrome_rss_bytes": 1030524928,
+            "chrome_private_bytes": 1034457088,
+            "js_heap_used_bytes": 81815512
+          }
+        ],
+        "max_chrome_rss_bytes": 1128812544,
+        "max_chrome_private_bytes": 1117511680
+      }
+    },
+    "after-combat": {
+      "platform": "Windows Chrome headless / Flutter profile",
+      "measurement": "Flutter FrameTiming, rolling 120 records; four initial reports excluded; duplicate vsync records removed from FPS",
+      "samples_after_warmup": 25,
+      "median_unique_vsync_fps": 74.6502728812496,
+      "minimum_unique_vsync_fps": 61.40350877192982,
+      "median_raw_fps": 74.6502728812496,
+      "maximum_ui_p95_ms": 10.3,
+      "maximum_raster_p95_ms": 9.8,
+      "viewport": [
+        844,
+        390
+      ],
+      "flutter_errors": [],
+      "physical_android_tested": false,
+      "limitations": "One desktop run, overlapping rolling windows. Does not establish Android FPS, thermal stability or long-session performance.",
+      "first_render": {
+        "python_first_render_ms": 216.37090000149328
+      },
+      "python_import": {
+        "import_ms": 342.14589999464806,
+        "flet": "1.1.2",
+        "flet_module": "C:\\Clicker\\.venv\\Lib\\site-packages\\flet\\__init__.py",
+        "main_source": "C:\\Clicker\\src\\main.py",
+        "robot": "octopus"
+      },
+      "first_native_paint": {
+        "robot": "octopus",
+        "enemy": "spark",
+        "renderer": "rive",
+        "model_renderer": "flutter-canvas-articulated",
+        "rig_load_ms": 573.9,
+        "since_session_ms": 1500.767999998061
+      },
+      "dpr": 2,
+      "capture": "showroom-v49-confirm-after-combat",
+      "memory": {
+        "measurement": "Windows Chrome process-tree working/private bytes and CDP JS heap snapshots; includes browser/renderer overhead, not Android or Dart-only memory",
+        "samples": [
+          {
+            "elapsed_seconds": 10.26,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 912125952,
+            "chrome_private_bytes": 943165440,
+            "js_heap_used_bytes": 54329220
+          },
+          {
+            "elapsed_seconds": 20.53,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 1090416640,
+            "chrome_private_bytes": 1105559552,
+            "js_heap_used_bytes": 88645428
+          },
+          {
+            "elapsed_seconds": 30.78,
+            "chrome_processes": 8,
+            "chrome_rss_bytes": 989888512,
+            "chrome_private_bytes": 1037557760,
+            "js_heap_used_bytes": 86028580
+          }
+        ],
+        "max_chrome_rss_bytes": 1090416640,
+        "max_chrome_private_bytes": 1105559552
+      }
+    },
+    "before-ultimate": {
+      "platform": "Windows Chrome headless / Flutter profile",
+      "measurement": "Flutter FrameTiming, rolling 120 records; four initial reports excluded; duplicate vsync records removed from FPS",
+      "samples_after_warmup": 26,
+      "median_unique_vsync_fps": 66.12769861529546,
+      "minimum_unique_vsync_fps": 55.58150397010743,
+      "median_raw_fps": 66.12769861529546,
+      "maximum_ui_p95_ms": 12.4,
+      "maximum_raster_p95_ms": 5.9,
+      "viewport": [
+        390,
+        844
+      ],
+      "flutter_errors": [],
+      "physical_android_tested": false,
+      "limitations": "One desktop run, overlapping rolling windows. Does not establish Android FPS, thermal stability or long-session performance.",
+      "first_render": {
+        "python_first_render_ms": 152.01570000499487
+      },
+      "python_import": {
+        "import_ms": 339.8138999909861,
+        "flet": "1.1.2",
+        "flet_module": "C:\\Clicker\\.venv\\Lib\\site-packages\\flet\\__init__.py",
+        "main_source": "C:\\Clicker\\.cache\\showroom-v49\\baseline\\src\\main.py",
+        "robot": "octopus"
+      },
+      "first_native_paint": {
+        "robot": "octopus",
+        "enemy": "",
+        "renderer": "flutter",
+        "model_renderer": "flutter-canvas-articulated",
+        "rig_load_ms": 0,
+        "model_warm_ms": 443.8,
+        "since_session_ms": 877.4853000068106
+      },
+      "dpr": 3,
+      "capture": "showroom-v49-confirm-before-ultimate",
+      "memory": {
+        "measurement": "Windows Chrome process-tree working/private bytes and CDP JS heap snapshots; includes browser/renderer overhead, not Android or Dart-only memory",
+        "samples": [
+          {
+            "elapsed_seconds": 10.62,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 1111748608,
+            "chrome_private_bytes": 1080324096,
+            "js_heap_used_bytes": 66984136
+          },
+          {
+            "elapsed_seconds": 21.2,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 1240469504,
+            "chrome_private_bytes": 1195147264,
+            "js_heap_used_bytes": 83967080
+          },
+          {
+            "elapsed_seconds": 31.81,
+            "chrome_processes": 8,
+            "chrome_rss_bytes": 1083748352,
+            "chrome_private_bytes": 1091194880,
+            "js_heap_used_bytes": 68770464
+          }
+        ],
+        "max_chrome_rss_bytes": 1240469504,
+        "max_chrome_private_bytes": 1195147264
+      }
+    },
+    "after-ultimate": {
+      "platform": "Windows Chrome headless / Flutter profile",
+      "measurement": "Flutter FrameTiming, rolling 120 records; four initial reports excluded; duplicate vsync records removed from FPS",
+      "samples_after_warmup": 26,
+      "median_unique_vsync_fps": 74.05305384768096,
+      "minimum_unique_vsync_fps": 53.62534360776892,
+      "median_raw_fps": 74.05305384768096,
+      "maximum_ui_p95_ms": 14.799,
+      "maximum_raster_p95_ms": 4.8,
+      "viewport": [
+        390,
+        844
+      ],
+      "flutter_errors": [],
+      "physical_android_tested": false,
+      "limitations": "One desktop run, overlapping rolling windows. Does not establish Android FPS, thermal stability or long-session performance.",
+      "first_render": {
+        "python_first_render_ms": 133.15330000477843
+      },
+      "python_import": {
+        "import_ms": 384.98670000990387,
+        "flet": "1.1.2",
+        "flet_module": "C:\\Clicker\\.venv\\Lib\\site-packages\\flet\\__init__.py",
+        "main_source": "C:\\Clicker\\src\\main.py",
+        "robot": "octopus"
+      },
+      "first_native_paint": {
+        "robot": "octopus",
+        "enemy": "",
+        "renderer": "flutter",
+        "model_renderer": "flutter-canvas-articulated",
+        "rig_load_ms": 0,
+        "model_warm_ms": 493.801,
+        "since_session_ms": 1077.940800008946
+      },
+      "dpr": 3,
+      "capture": "showroom-v49-confirm-after-ultimate",
+      "memory": {
+        "measurement": "Windows Chrome process-tree working/private bytes and CDP JS heap snapshots; includes browser/renderer overhead, not Android or Dart-only memory",
+        "samples": [
+          {
+            "elapsed_seconds": 10.57,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 1060864000,
+            "chrome_private_bytes": 1019998208,
+            "js_heap_used_bytes": 71507672
+          },
+          {
+            "elapsed_seconds": 21.15,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 1275658240,
+            "chrome_private_bytes": 1250897920,
+            "js_heap_used_bytes": 91280796
+          },
+          {
+            "elapsed_seconds": 31.71,
+            "chrome_processes": 8,
+            "chrome_rss_bytes": 1151782912,
+            "chrome_private_bytes": 1170391040,
+            "js_heap_used_bytes": 69669972
+          }
+        ],
+        "max_chrome_rss_bytes": 1275658240,
+        "max_chrome_private_bytes": 1250897920
+      }
+    },
+    "before-skill": {
+      "platform": "Windows Chrome headless / Flutter profile",
+      "measurement": "Flutter FrameTiming, rolling 120 records; four initial reports excluded; duplicate vsync records removed from FPS",
+      "samples_after_warmup": 26,
+      "median_unique_vsync_fps": 73.47264123411276,
+      "minimum_unique_vsync_fps": 55.907916373032656,
+      "median_raw_fps": 73.47264123411276,
+      "maximum_ui_p95_ms": 11.7,
+      "maximum_raster_p95_ms": 5.701,
+      "viewport": [
+        390,
+        844
+      ],
+      "flutter_errors": [],
+      "physical_android_tested": false,
+      "limitations": "One desktop run, overlapping rolling windows. Does not establish Android FPS, thermal stability or long-session performance.",
+      "first_render": {
+        "python_first_render_ms": 125.00250000448432
+      },
+      "python_import": {
+        "import_ms": 346.3305000041146,
+        "flet": "1.1.2",
+        "flet_module": "C:\\Clicker\\.venv\\Lib\\site-packages\\flet\\__init__.py",
+        "main_source": "C:\\Clicker\\.cache\\showroom-v49\\baseline\\src\\main.py",
+        "robot": "octopus"
+      },
+      "first_native_paint": {
+        "robot": "octopus",
+        "enemy": "",
+        "renderer": "flutter",
+        "model_renderer": "flutter-canvas-articulated",
+        "rig_load_ms": 0,
+        "model_warm_ms": 451.4,
+        "since_session_ms": 889.7637000045506
+      },
+      "dpr": 3,
+      "capture": "showroom-v49-confirm-before-skill",
+      "memory": {
+        "measurement": "Windows Chrome process-tree working/private bytes and CDP JS heap snapshots; includes browser/renderer overhead, not Android or Dart-only memory",
+        "samples": [
+          {
+            "elapsed_seconds": 10.63,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 994582528,
+            "chrome_private_bytes": 938754048,
+            "js_heap_used_bytes": 67567540
+          },
+          {
+            "elapsed_seconds": 21.24,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 1007267840,
+            "chrome_private_bytes": 965668864,
+            "js_heap_used_bytes": 73387856
+          },
+          {
+            "elapsed_seconds": 31.84,
+            "chrome_processes": 8,
+            "chrome_rss_bytes": 900235264,
+            "chrome_private_bytes": 910352384,
+            "js_heap_used_bytes": 73864616
+          }
+        ],
+        "max_chrome_rss_bytes": 1007267840,
+        "max_chrome_private_bytes": 965668864
+      }
+    },
+    "after-skill": {
+      "platform": "Windows Chrome headless / Flutter profile",
+      "measurement": "Flutter FrameTiming, rolling 120 records; four initial reports excluded; duplicate vsync records removed from FPS",
+      "samples_after_warmup": 26,
+      "median_unique_vsync_fps": 78.5401607347988,
+      "minimum_unique_vsync_fps": 62.69757639620654,
+      "median_raw_fps": 78.5401607347988,
+      "maximum_ui_p95_ms": 14.8,
+      "maximum_raster_p95_ms": 4.601,
+      "viewport": [
+        390,
+        844
+      ],
+      "flutter_errors": [],
+      "physical_android_tested": false,
+      "limitations": "One desktop run, overlapping rolling windows. Does not establish Android FPS, thermal stability or long-session performance.",
+      "first_render": {
+        "python_first_render_ms": 120.51449999853503
+      },
+      "python_import": {
+        "import_ms": 341.6304999991553,
+        "flet": "1.1.2",
+        "flet_module": "C:\\Clicker\\.venv\\Lib\\site-packages\\flet\\__init__.py",
+        "main_source": "C:\\Clicker\\src\\main.py",
+        "robot": "octopus"
+      },
+      "first_native_paint": {
+        "robot": "octopus",
+        "enemy": "",
+        "renderer": "flutter",
+        "model_renderer": "flutter-canvas-articulated",
+        "rig_load_ms": 0,
+        "model_warm_ms": 459.301,
+        "since_session_ms": 934.202299991739
+      },
+      "dpr": 3,
+      "capture": "showroom-v49-confirm-after-skill",
+      "memory": {
+        "measurement": "Windows Chrome process-tree working/private bytes and CDP JS heap snapshots; includes browser/renderer overhead, not Android or Dart-only memory",
+        "samples": [
+          {
+            "elapsed_seconds": 10.59,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 1031684096,
+            "chrome_private_bytes": 942444544,
+            "js_heap_used_bytes": 67147532
+          },
+          {
+            "elapsed_seconds": 21.18,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 1059119104,
+            "chrome_private_bytes": 971804672,
+            "js_heap_used_bytes": 56768488
+          },
+          {
+            "elapsed_seconds": 31.78,
+            "chrome_processes": 8,
+            "chrome_rss_bytes": 946782208,
+            "chrome_private_bytes": 892874752,
+            "js_heap_used_bytes": 73208844
+          }
+        ],
+        "max_chrome_rss_bytes": 1059119104,
+        "max_chrome_private_bytes": 971804672
+      }
+    },
+    "before-quick": {
+      "platform": "Windows Chrome headless / Flutter profile",
+      "measurement": "Flutter FrameTiming, rolling 120 records; four initial reports excluded; duplicate vsync records removed from FPS",
+      "samples_after_warmup": 26,
+      "median_unique_vsync_fps": 73.4499892684864,
+      "minimum_unique_vsync_fps": 59.52678705417438,
+      "median_raw_fps": 73.4499892684864,
+      "maximum_ui_p95_ms": 11,
+      "maximum_raster_p95_ms": 5.5,
+      "viewport": [
+        390,
+        844
+      ],
+      "flutter_errors": [],
+      "physical_android_tested": false,
+      "limitations": "One desktop run, overlapping rolling windows. Does not establish Android FPS, thermal stability or long-session performance.",
+      "first_render": {
+        "python_first_render_ms": 125.91770000290126
+      },
+      "python_import": {
+        "import_ms": 347.31789999932516,
+        "flet": "1.1.2",
+        "flet_module": "C:\\Clicker\\.venv\\Lib\\site-packages\\flet\\__init__.py",
+        "main_source": "C:\\Clicker\\.cache\\showroom-v49\\baseline\\src\\main.py",
+        "robot": "octopus"
+      },
+      "first_native_paint": {
+        "robot": "octopus",
+        "enemy": "",
+        "renderer": "flutter",
+        "model_renderer": "flutter-canvas-articulated",
+        "rig_load_ms": 0,
+        "model_warm_ms": 474.7,
+        "since_session_ms": 880.8388999896124
+      },
+      "dpr": 3,
+      "capture": "showroom-v49-confirm-before-quick",
+      "memory": {
+        "measurement": "Windows Chrome process-tree working/private bytes and CDP JS heap snapshots; includes browser/renderer overhead, not Android or Dart-only memory",
+        "samples": [
+          {
+            "elapsed_seconds": 10.57,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 984920064,
+            "chrome_private_bytes": 874684416,
+            "js_heap_used_bytes": 77898028
+          },
+          {
+            "elapsed_seconds": 21.14,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 991772672,
+            "chrome_private_bytes": 908529664,
+            "js_heap_used_bytes": 62199120
+          },
+          {
+            "elapsed_seconds": 31.69,
+            "chrome_processes": 8,
+            "chrome_rss_bytes": 873234432,
+            "chrome_private_bytes": 839655424,
+            "js_heap_used_bytes": 67214368
+          }
+        ],
+        "max_chrome_rss_bytes": 991772672,
+        "max_chrome_private_bytes": 908529664
+      }
+    },
+    "after-quick": {
+      "platform": "Windows Chrome headless / Flutter profile",
+      "measurement": "Flutter FrameTiming, rolling 120 records; four initial reports excluded; duplicate vsync records removed from FPS",
+      "samples_after_warmup": 26,
+      "median_unique_vsync_fps": 90.59163439866266,
+      "minimum_unique_vsync_fps": 69.29881825132875,
+      "median_raw_fps": 90.59163439866266,
+      "maximum_ui_p95_ms": 10.199,
+      "maximum_raster_p95_ms": 3.101,
+      "viewport": [
+        390,
+        844
+      ],
+      "flutter_errors": [],
+      "physical_android_tested": false,
+      "limitations": "One desktop run, overlapping rolling windows. Does not establish Android FPS, thermal stability or long-session performance.",
+      "first_render": {
+        "python_first_render_ms": 141.63990000088234
+      },
+      "python_import": {
+        "import_ms": 340.3827000001911,
+        "flet": "1.1.2",
+        "flet_module": "C:\\Clicker\\.venv\\Lib\\site-packages\\flet\\__init__.py",
+        "main_source": "C:\\Clicker\\src\\main.py",
+        "robot": "octopus"
+      },
+      "first_native_paint": {
+        "robot": "octopus",
+        "enemy": "",
+        "renderer": "flutter",
+        "model_renderer": "flutter-canvas-articulated",
+        "rig_load_ms": 0,
+        "model_warm_ms": 462.699,
+        "since_session_ms": 967.9046999954153
+      },
+      "dpr": 3,
+      "capture": "showroom-v49-confirm-after-quick",
+      "memory": {
+        "measurement": "Windows Chrome process-tree working/private bytes and CDP JS heap snapshots; includes browser/renderer overhead, not Android or Dart-only memory",
+        "samples": [
+          {
+            "elapsed_seconds": 10.57,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 999800832,
+            "chrome_private_bytes": 904916992,
+            "js_heap_used_bytes": 70161964
+          },
+          {
+            "elapsed_seconds": 21.14,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 1022947328,
+            "chrome_private_bytes": 948723712,
+            "js_heap_used_bytes": 65773788
+          },
+          {
+            "elapsed_seconds": 31.7,
+            "chrome_processes": 8,
+            "chrome_rss_bytes": 901062656,
+            "chrome_private_bytes": 854282240,
+            "js_heap_used_bytes": 74876272
+          }
+        ],
+        "max_chrome_rss_bytes": 1022947328,
+        "max_chrome_private_bytes": 948723712
+      }
+    },
+    "before-shield": {
+      "platform": "Windows Chrome headless / Flutter profile",
+      "measurement": "Flutter FrameTiming, rolling 120 records; four initial reports excluded; duplicate vsync records removed from FPS",
+      "samples_after_warmup": 26,
+      "median_unique_vsync_fps": 74.41923595628306,
+      "minimum_unique_vsync_fps": 58.88468448942773,
+      "median_raw_fps": 74.41923595628306,
+      "maximum_ui_p95_ms": 12.801,
+      "maximum_raster_p95_ms": 5.899,
+      "viewport": [
+        390,
+        844
+      ],
+      "flutter_errors": [],
+      "physical_android_tested": false,
+      "limitations": "One desktop run, overlapping rolling windows. Does not establish Android FPS, thermal stability or long-session performance.",
+      "first_render": {
+        "python_first_render_ms": 160.9043000062229
+      },
+      "python_import": {
+        "import_ms": 342.5303999974858,
+        "flet": "1.1.2",
+        "flet_module": "C:\\Clicker\\.venv\\Lib\\site-packages\\flet\\__init__.py",
+        "main_source": "C:\\Clicker\\.cache\\showroom-v49\\baseline\\src\\main.py",
+        "robot": "octopus"
+      },
+      "first_native_paint": {
+        "robot": "octopus",
+        "enemy": "",
+        "renderer": "flutter",
+        "model_renderer": "flutter-canvas-articulated",
+        "rig_load_ms": 0,
+        "model_warm_ms": 458.601,
+        "since_session_ms": 896.1286999983713
+      },
+      "dpr": 3,
+      "capture": "showroom-v49-confirm-before-shield",
+      "memory": {
+        "measurement": "Windows Chrome process-tree working/private bytes and CDP JS heap snapshots; includes browser/renderer overhead, not Android or Dart-only memory",
+        "samples": [
+          {
+            "elapsed_seconds": 10.58,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 977440768,
+            "chrome_private_bytes": 850890752,
+            "js_heap_used_bytes": 68219508
+          },
+          {
+            "elapsed_seconds": 21.15,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 1002921984,
+            "chrome_private_bytes": 929964032,
+            "js_heap_used_bytes": 63358364
+          },
+          {
+            "elapsed_seconds": 31.71,
+            "chrome_processes": 8,
+            "chrome_rss_bytes": 871264256,
+            "chrome_private_bytes": 839036928,
+            "js_heap_used_bytes": 68986380
+          }
+        ],
+        "max_chrome_rss_bytes": 1002921984,
+        "max_chrome_private_bytes": 929964032
+      }
+    },
+    "after-shield": {
+      "platform": "Windows Chrome headless / Flutter profile",
+      "measurement": "Flutter FrameTiming, rolling 120 records; four initial reports excluded; duplicate vsync records removed from FPS",
+      "samples_after_warmup": 26,
+      "median_unique_vsync_fps": 83.97803213031568,
+      "minimum_unique_vsync_fps": 61.7828773168579,
+      "median_raw_fps": 83.97803213031568,
+      "maximum_ui_p95_ms": 11.7,
+      "maximum_raster_p95_ms": 3.7,
+      "viewport": [
+        390,
+        844
+      ],
+      "flutter_errors": [],
+      "physical_android_tested": false,
+      "limitations": "One desktop run, overlapping rolling windows. Does not establish Android FPS, thermal stability or long-session performance.",
+      "first_render": {
+        "python_first_render_ms": 129.93169999390375
+      },
+      "python_import": {
+        "import_ms": 385.34739999158774,
+        "flet": "1.1.2",
+        "flet_module": "C:\\Clicker\\.venv\\Lib\\site-packages\\flet\\__init__.py",
+        "main_source": "C:\\Clicker\\src\\main.py",
+        "robot": "octopus"
+      },
+      "first_native_paint": {
+        "robot": "octopus",
+        "enemy": "",
+        "renderer": "flutter",
+        "model_renderer": "flutter-canvas-articulated",
+        "rig_load_ms": 0,
+        "model_warm_ms": 472.8,
+        "since_session_ms": 1019.1307000059169
+      },
+      "dpr": 3,
+      "capture": "showroom-v49-confirm-after-shield",
+      "memory": {
+        "measurement": "Windows Chrome process-tree working/private bytes and CDP JS heap snapshots; includes browser/renderer overhead, not Android or Dart-only memory",
+        "samples": [
+          {
+            "elapsed_seconds": 10.57,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 985579520,
+            "chrome_private_bytes": 905015296,
+            "js_heap_used_bytes": 74674708
+          },
+          {
+            "elapsed_seconds": 21.19,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 1050472448,
+            "chrome_private_bytes": 983834624,
+            "js_heap_used_bytes": 82048440
+          },
+          {
+            "elapsed_seconds": 31.75,
+            "chrome_processes": 8,
+            "chrome_rss_bytes": 916307968,
+            "chrome_private_bytes": 886693888,
+            "js_heap_used_bytes": 70475528
+          }
+        ],
+        "max_chrome_rss_bytes": 1050472448,
+        "max_chrome_private_bytes": 983834624
+      }
+    },
+    "before-attack": {
+      "platform": "Windows Chrome headless / Flutter profile",
+      "measurement": "Flutter FrameTiming, rolling 120 records; four initial reports excluded; duplicate vsync records removed from FPS",
+      "samples_after_warmup": 26,
+      "median_unique_vsync_fps": 67.34685193291074,
+      "minimum_unique_vsync_fps": 54.894362948611494,
+      "median_raw_fps": 67.34685193291074,
+      "maximum_ui_p95_ms": 13.3,
+      "maximum_raster_p95_ms": 5.8,
+      "viewport": [
+        390,
+        844
+      ],
+      "flutter_errors": [],
+      "physical_android_tested": false,
+      "limitations": "One desktop run, overlapping rolling windows. Does not establish Android FPS, thermal stability or long-session performance.",
+      "first_render": {
+        "python_first_render_ms": 143.9088999904925
+      },
+      "python_import": {
+        "import_ms": 348.7606999988202,
+        "flet": "1.1.2",
+        "flet_module": "C:\\Clicker\\.venv\\Lib\\site-packages\\flet\\__init__.py",
+        "main_source": "C:\\Clicker\\.cache\\showroom-v49\\baseline\\src\\main.py",
+        "robot": "octopus"
+      },
+      "first_native_paint": {
+        "robot": "octopus",
+        "enemy": "",
+        "renderer": "flutter",
+        "model_renderer": "flutter-canvas-articulated",
+        "rig_load_ms": 0,
+        "model_warm_ms": 450.899,
+        "since_session_ms": 873.8366999896243
+      },
+      "dpr": 3,
+      "capture": "showroom-v49-confirm-before-attack",
+      "memory": {
+        "measurement": "Windows Chrome process-tree working/private bytes and CDP JS heap snapshots; includes browser/renderer overhead, not Android or Dart-only memory",
+        "samples": [
+          {
+            "elapsed_seconds": 10.61,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 957177856,
+            "chrome_private_bytes": 830480384,
+            "js_heap_used_bytes": 57141680
+          },
+          {
+            "elapsed_seconds": 21.21,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 959307776,
+            "chrome_private_bytes": 868675584,
+            "js_heap_used_bytes": 84763752
+          },
+          {
+            "elapsed_seconds": 31.8,
+            "chrome_processes": 8,
+            "chrome_rss_bytes": 831447040,
+            "chrome_private_bytes": 795291648,
+            "js_heap_used_bytes": 58512748
+          }
+        ],
+        "max_chrome_rss_bytes": 959307776,
+        "max_chrome_private_bytes": 868675584
+      }
+    },
+    "after-attack": {
+      "platform": "Windows Chrome headless / Flutter profile",
+      "measurement": "Flutter FrameTiming, rolling 120 records; four initial reports excluded; duplicate vsync records removed from FPS",
+      "samples_after_warmup": 26,
+      "median_unique_vsync_fps": 78.23812327282104,
+      "minimum_unique_vsync_fps": 62.41476974719396,
+      "median_raw_fps": 78.23812327282104,
+      "maximum_ui_p95_ms": 11.7,
+      "maximum_raster_p95_ms": 4,
+      "viewport": [
+        390,
+        844
+      ],
+      "flutter_errors": [],
+      "physical_android_tested": false,
+      "limitations": "One desktop run, overlapping rolling windows. Does not establish Android FPS, thermal stability or long-session performance.",
+      "first_render": {
+        "python_first_render_ms": 144.7374999988824
+      },
+      "python_import": {
+        "import_ms": 381.9653999962611,
+        "flet": "1.1.2",
+        "flet_module": "C:\\Clicker\\.venv\\Lib\\site-packages\\flet\\__init__.py",
+        "main_source": "C:\\Clicker\\src\\main.py",
+        "robot": "octopus"
+      },
+      "first_native_paint": {
+        "robot": "octopus",
+        "enemy": "",
+        "renderer": "flutter",
+        "model_renderer": "flutter-canvas-articulated",
+        "rig_load_ms": 0,
+        "model_warm_ms": 523.901,
+        "since_session_ms": 1130.0214000075357
+      },
+      "dpr": 3,
+      "capture": "showroom-v49-confirm-after-attack",
+      "memory": {
+        "measurement": "Windows Chrome process-tree working/private bytes and CDP JS heap snapshots; includes browser/renderer overhead, not Android or Dart-only memory",
+        "samples": [
+          {
+            "elapsed_seconds": 10.59,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 932556800,
+            "chrome_private_bytes": 894377984,
+            "js_heap_used_bytes": 59793680
+          },
+          {
+            "elapsed_seconds": 21.22,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 956252160,
+            "chrome_private_bytes": 928649216,
+            "js_heap_used_bytes": 65466088
+          },
+          {
+            "elapsed_seconds": 31.8,
+            "chrome_processes": 8,
+            "chrome_rss_bytes": 852205568,
+            "chrome_private_bytes": 852475904,
+            "js_heap_used_bytes": 93091964
+          }
+        ],
+        "max_chrome_rss_bytes": 956252160,
+        "max_chrome_private_bytes": 928649216
+      }
+    }
+  },
+  "desktop_arena_repeat": {
+    "before-combat": {
+      "platform": "Windows Chrome headless / Flutter profile",
+      "measurement": "Flutter FrameTiming, rolling 120 records; four initial reports excluded; duplicate vsync records removed from FPS",
+      "samples_after_warmup": 25,
+      "median_unique_vsync_fps": 82.5071067045691,
+      "minimum_unique_vsync_fps": 61.73479975098568,
+      "median_raw_fps": 82.5071067045691,
+      "maximum_ui_p95_ms": 13,
+      "maximum_raster_p95_ms": 10,
+      "viewport": [
+        844,
+        390
+      ],
+      "flutter_errors": [],
+      "physical_android_tested": false,
+      "limitations": "One desktop run, overlapping rolling windows. Does not establish Android FPS, thermal stability or long-session performance.",
+      "first_render": {
+        "python_first_render_ms": 206.6488999989815
+      },
+      "python_import": {
+        "import_ms": 352.4582000100054,
+        "flet": "1.1.2",
+        "flet_module": "C:\\Clicker\\.venv\\Lib\\site-packages\\flet\\__init__.py",
+        "main_source": "C:\\Clicker\\.cache\\showroom-v49\\baseline\\src\\main.py",
+        "robot": "octopus"
+      },
+      "first_native_paint": {
+        "robot": "octopus",
+        "enemy": "spark",
+        "renderer": "rive",
+        "model_renderer": "flutter-canvas-articulated",
+        "rig_load_ms": 545.9,
+        "since_session_ms": 1473.0879999988247
+      },
+      "dpr": 2,
+      "capture": "showroom-v49-arena-repeat-before-combat",
+      "memory": {
+        "measurement": "Windows Chrome process-tree working/private bytes and CDP JS heap snapshots; includes browser/renderer overhead, not Android or Dart-only memory",
+        "samples": [
+          {
+            "elapsed_seconds": 10.24,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 917729280,
+            "chrome_private_bytes": 949698560,
+            "js_heap_used_bytes": 56951820
+          },
+          {
+            "elapsed_seconds": 20.55,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 1092620288,
+            "chrome_private_bytes": 1099730944,
+            "js_heap_used_bytes": 79026232
+          },
+          {
+            "elapsed_seconds": 30.79,
+            "chrome_processes": 8,
+            "chrome_rss_bytes": 987500544,
+            "chrome_private_bytes": 1033023488,
+            "js_heap_used_bytes": 75000628
+          }
+        ],
+        "max_chrome_rss_bytes": 1092620288,
+        "max_chrome_private_bytes": 1099730944
+      }
+    },
+    "after-combat": {
+      "platform": "Windows Chrome headless / Flutter profile",
+      "measurement": "Flutter FrameTiming, rolling 120 records; four initial reports excluded; duplicate vsync records removed from FPS",
+      "samples_after_warmup": 24,
+      "median_unique_vsync_fps": 80.94588901364293,
+      "minimum_unique_vsync_fps": 50.25972451758056,
+      "median_raw_fps": 80.94588901364293,
+      "maximum_ui_p95_ms": 14.099,
+      "maximum_raster_p95_ms": 17.301,
+      "viewport": [
+        844,
+        390
+      ],
+      "flutter_errors": [],
+      "physical_android_tested": false,
+      "limitations": "One desktop run, overlapping rolling windows. Does not establish Android FPS, thermal stability or long-session performance.",
+      "first_render": {
+        "python_first_render_ms": 232.53810001187958
+      },
+      "python_import": {
+        "import_ms": 366.04400000942405,
+        "flet": "1.1.2",
+        "flet_module": "C:\\Clicker\\.venv\\Lib\\site-packages\\flet\\__init__.py",
+        "main_source": "C:\\Clicker\\src\\main.py",
+        "robot": "octopus"
+      },
+      "first_native_paint": {
+        "robot": "octopus",
+        "enemy": "spark",
+        "renderer": "rive",
+        "model_renderer": "flutter-canvas-articulated",
+        "rig_load_ms": 686.8,
+        "since_session_ms": 1854.066200001398
+      },
+      "dpr": 2,
+      "capture": "showroom-v49-arena-repeat-after-combat",
+      "memory": {
+        "measurement": "Windows Chrome process-tree working/private bytes and CDP JS heap snapshots; includes browser/renderer overhead, not Android or Dart-only memory",
+        "samples": [
+          {
+            "elapsed_seconds": 10.24,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 909742080,
+            "chrome_private_bytes": 943345664,
+            "js_heap_used_bytes": 75564344
+          },
+          {
+            "elapsed_seconds": 20.51,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 1078808576,
+            "chrome_private_bytes": 1097166848,
+            "js_heap_used_bytes": 103583112
+          },
+          {
+            "elapsed_seconds": 30.75,
+            "chrome_processes": 8,
+            "chrome_rss_bytes": 1021431808,
+            "chrome_private_bytes": 1069514752,
+            "js_heap_used_bytes": 128926552
+          }
+        ],
+        "max_chrome_rss_bytes": 1078808576,
+        "max_chrome_private_bytes": 1097166848
+      }
+    }
+  },
+  "initial_measurement_attempt": {
+    "status": "incomplete-instrumentation-error",
+    "before_workshop": {
+      "platform": "Windows Chrome headless / Flutter profile",
+      "measurement": "Flutter FrameTiming, rolling 120 records; four initial reports excluded; duplicate vsync records removed from FPS",
+      "samples_after_warmup": 25,
+      "median_unique_vsync_fps": 118.06726857823196,
+      "minimum_unique_vsync_fps": 85.50693396565352,
+      "median_raw_fps": 118.06726857823196,
+      "maximum_ui_p95_ms": 7.2,
+      "maximum_raster_p95_ms": 4.3,
+      "viewport": [
+        390,
+        844
+      ],
+      "flutter_errors": [],
+      "physical_android_tested": false,
+      "limitations": "One desktop run, overlapping rolling windows. Does not establish Android FPS, thermal stability or long-session performance.",
+      "first_render": {
+        "python_first_render_ms": 92.69160000258125
+      },
+      "python_import": {
+        "import_ms": 642.6330000103917,
+        "flet": "1.1.2",
+        "flet_module": "C:\\Clicker\\.venv\\Lib\\site-packages\\flet\\__init__.py",
+        "main_source": "C:\\Clicker\\.cache\\showroom-v49\\baseline\\src\\main.py",
+        "robot": "octopus"
+      },
+      "first_native_paint": {
+        "robot": "octopus",
+        "enemy": "",
+        "renderer": "flutter",
+        "model_renderer": "flutter-canvas-articulated",
+        "rig_load_ms": 0,
+        "model_warm_ms": 445.1,
+        "since_session_ms": 736.7020999954548
+      },
+      "dpr": 3,
+      "capture": "showroom-v49-before-workshop",
+      "memory": {
+        "measurement": "Windows Chrome process-tree working/private bytes and CDP JS heap snapshots; includes browser/renderer overhead, not Android or Dart-only memory",
+        "samples": [
+          {
+            "elapsed_seconds": 10.57,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 921513984,
+            "chrome_private_bytes": 780976128,
+            "js_heap_used_bytes": 79808696
+          },
+          {
+            "elapsed_seconds": 21.14,
+            "chrome_processes": 11,
+            "chrome_rss_bytes": 970027008,
+            "chrome_private_bytes": 880164864,
+            "js_heap_used_bytes": 73695964
+          },
+          {
+            "elapsed_seconds": 31.7,
+            "chrome_processes": 8,
+            "chrome_rss_bytes": 891449344,
+            "chrome_private_bytes": 866631680,
+            "js_heap_used_bytes": 65942512
+          }
+        ],
+        "max_chrome_rss_bytes": 970027008,
+        "max_chrome_private_bytes": 880164864
+      }
+    },
+    "after_workshop": "No reports: diagnostic build omitted the loopback metrics endpoint. No FPS estimate made.",
+    "retained_capture": ".cache/rework-review/showroom-v49-after-workshop"
+  },
+  "real_locked_preview_audio": {
+    "status": "passed",
+    "real_main_game": true,
+    "isolated_player_state": true,
+    "cues": {
+      "octopus_press": 1,
+      "octopus_combo": 2,
+      "octopus_cutter": 2,
+      "octopus_bulkhead": 2,
+      "octopus_vortex": 2,
+      "octopus_collapse": 2,
+      "showroom_break": 6,
+      "showroom_blast": 2,
+      "showroom_rebuild": 8
+    },
+    "combo_contacts_per_recording": 8,
+    "physical_android_tested": false,
+    "speaker_auditioned": false,
+    "locked_robot_preview": true,
+    "complete_rebuilds_observed": true
+  },
+  "real_music_playback": {
+    "status": "passed",
+    "real_main_game": true,
+    "isolated_player_state": true,
+    "first_victory_uninterrupted_seconds": 3.991,
+    "second_victory_resumed_at_seconds": 0.99,
+    "victory_completion_events": 2,
+    "max_simultaneous_backgrounds": 1,
+    "fade_gain_steps": [
+      0,
+      0.00852,
+      0.02981,
+      0.0575,
+      0.08519,
+      0.10648,
+      0.115
+    ],
+    "robot": "octopus",
+    "strike_file": "octopus_swarm.wav",
+    "storm_starts_at_seconds": 0.028,
+    "physical_android_tested": false,
+    "speaker_auditioned": false,
+    "events_file": "C:\\Clicker\\.cache\\rework-review\\showroom-v49-music-live-01\\audio-events.json"
+  },
+  "real_workshop_interaction": {
+    "build": 49,
+    "main_packaged_game": false,
+    "main_game_source": true,
+    "robot": "octopus",
+    "client": "Current main-game worker and compiled Flutter client, Chrome headless",
+    "floor_awards": 0,
+    "long_press_awards": 0,
+    "rapid_robot_taps": 5,
+    "robot_tap_screen_x": 190.0,
+    "robot_tap_screen_y": 385.0,
+    "initial_food": 50,
+    "recorded_taps": 5,
+    "coins_from_taps": 5,
+    "passive_coins_preserved": 0,
+    "automatic_feeding_preserved": true,
+    "isolated_data": "C:\\Clicker\\.cache\\showroom-v49\\interaction\\data",
+    "real_player_save_opened": false,
+    "android_device": false
+  },
+  "public_server_health": {
+    "health": {
+      "service": "clicker-arena",
+      "protocol": 1,
+      "rules_version": 3,
+      "balance_revision": "cobra-evasion-1",
+      "features": [
+        "friends",
+        "duel-codes",
+        "balanced",
+        "clan-roles",
+        "history"
+      ],
+      "opponents": "human-only",
+      "storage": "postgresql",
+      "database_checked": false
+    },
+    "ready": {
+      "ready": true,
+      "storage": "postgresql"
+    },
+    "checked_at": "2026-12-06T14:33:59.713654+00:00"
+  },
+  "checks": {
+    "native_regression_tests": 440,
+    "python_tests": 314,
+    "python_passed": 304,
+    "postgresql_test_skips": 10,
+    "production_dart_analysis": "No issues found",
+    "changed_tests_analysis": "No issues found",
+    "all_32_owned_and_locked_preview_buttons_save_isolation": true,
+    "arena_hard_gate_checked": true,
+    "cobra_approved_frames": 60,
+    "cobra_pixel_channel_differences": 0,
+    "titan_approved_frames": 60,
+    "titan_pixel_channel_differences": 0,
+    "volt_approved_pixels_preserved": true,
+    "octopus_portrait_matches_live_model": true,
+    "runtime_snapshot_files": 190
+  },
+  "presentation": {
+    "ordinary_octopus": "Two independently articulated pressure jaws open vertically, extend their pistons, clamp the live target, recoil and retract",
+    "shared_inspection_target": "All 32 robot inspections, owned and locked; every offensive demonstration destroys the target",
+    "normal_death": "Fractured armor, ejected head/arms and toppling salvage",
+    "quick_death": "Staggered multi-contact disassembly",
+    "skill_death": "Core failure, hot streaks, smoke and collapse",
+    "super_death": "Inward compression followed by an eight-part explosion and floor shockwave",
+    "reconstruction": "Eight parts return to their sockets with a moving assembly scan, then a fresh target is ready",
+    "death_clock": "Local scene time; rebuild begins 2.1 seconds after contact and completes within 3.25 seconds",
+    "rendering": "Dart/Flutter CustomPainter; one reusable 920x740 texture, eight image rectangles while dismantled",
+    "target_raster_bytes": 2723200,
+    "target_cache_budget_bytes": 4194304,
+    "old_bullseye_removed_from_new_showroom": true,
+    "target_cues_consumed_while_muted": true,
+    "pause_and_navigation_checked": true,
+    "extra_combat_damage": false,
+    "combat_hit_count_changed": false,
+    "durations_changed": false,
+    "new_audio": 4,
+    "all_82_previous_audio_files_preserved": true
+  },
+  "comparison_video": {
+    "frames": 679,
+    "fps": 24,
+    "before": "0489d578aa1d8c0bc977bd89e359551167a0548a",
+    "seconds": 28.291666666666668,
+    "bytes": 6845616,
+    "sha256": "dc714fd7d093bc90ab92dfe8e7382799e75a8b812935b34da9ab96ad21dc59e6",
+    "sound": "Original v49 action/target cues only, sampled from the native director; left v48 is silent",
+    "audio_cues": 22,
+    "audio_peak_before_normalization": 0.687567138671875
+  },
+  "physical_android": {
+    "physical_android_tested": false,
+    "adb": "List of devices attached\n\n",
+    "reason": "No attached Android device"
+  }
+}

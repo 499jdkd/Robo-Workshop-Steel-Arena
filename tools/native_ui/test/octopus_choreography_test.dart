@@ -43,15 +43,18 @@ void main() {
       }
     },
   );
-  test('whip winds behind the body, contacts the foe, then fully retracts', () {
+  test('pressure jaws open vertically, close on the foe, then retract', () {
     const o = Offset(200, 230), target = Offset(650, 150);
     final p = GamePose(0);
     applyOctopusPose(p, 'attack', .42);
     final wind = sampleOctopusRig(p, o, target, .7, 1);
-    expect(wind.arms[5].tip.dx, lessThan(wind.origin.dx));
+    expect(wind.arms[4].tip.dy - wind.arms[5].tip.dy, greaterThan(100));
     applyOctopusPose(p, 'attack', .84);
     final hit = sampleOctopusRig(p, o, target, .7, 1);
-    expect((hit.arms[5].tip - target).distance, lessThan(8));
+    for (final i in [4, 5]) {
+      expect((octopusPressContact(hit, p, i) - target).distance, lessThan(10));
+      expect(octopusArmForce(p, i), 1);
+    }
     applyOctopusPose(p, 'attack', 1);
     expect(p.extra['octWindup'], 0);
     expect(p.extra['octStrike'], 0);
@@ -118,6 +121,7 @@ void main() {
         'octAnchor',
         'octRotor',
         'octScissor',
+        'octPress',
         'octGuardRecoil',
         for (var i = 0; i < 8; i++) 'octCombo$i',
       ]) {

@@ -632,8 +632,29 @@ void _tool(Canvas c, OctopusArm arm, OctopusRig rig, GamePose pose) {
     ..strokeJoin = StrokeJoin.round
     ..strokeCap = StrokeCap.round;
   final bite = octopusArmForce(pose, arm.index);
+  final press = (arm.index == 4 || arm.index == 5)
+      ? pose.extra['octPress'] ?? 0.0
+      : 0.0;
+  if (press > 0) {
+    c.drawLine(
+      const Offset(10, 0),
+      Offset(20 + 10 * press, 0),
+      p
+        ..color = _silver
+        ..strokeWidth = 7
+        ..style = PaintingStyle.stroke,
+    );
+    c.drawLine(
+      const Offset(10, -4),
+      Offset(20 + 10 * press, -4),
+      p
+        ..color = octopusAmber
+        ..strokeWidth = 2,
+    );
+  }
   for (final side in [-1, 1]) {
     c.save();
+    c.translate(10 * press, 0);
     c.scale(1, side.toDouble());
     c.rotate(
       .18 +

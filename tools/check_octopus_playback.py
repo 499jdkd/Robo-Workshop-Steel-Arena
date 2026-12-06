@@ -17,7 +17,9 @@ def main():
     parser.add_argument('--out-root',type=Path,required=True)
     parser.add_argument('--name',default='octopus-v47-cutters-live-01')
     parser.add_argument('--choreography',action='store_true')
+    parser.add_argument('--showroom',action='store_true',help='Observe destruction/rebuild on an unowned robot preview')
     args = parser.parse_args()
+    if args.showroom:args.choreography=True
     assert args.name.replace('-','').isalnum()
     out = args.out_root.resolve()/args.name
     assert not out.exists(),'Retain previous captures; choose a new name'
@@ -25,6 +27,7 @@ def main():
     env = dict(os.environ,PYTHONUTF8='1')
     port=18616 if args.choreography else 18586
     cycle=['--showcase-cycle','attack','quick','special','guard','ultimate'] if args.choreography else ['--showcase-action','special']
+    if args.showroom:cycle+=['--showcase-tail','3','--locked-preview']
     streams, children = [], []
     try:
         for label, command in [
@@ -42,18 +45,20 @@ def main():
                 time.sleep(.1)
         else:raise RuntimeError('Main-game server did not start')
         subprocess.run(python('capture_game_renderer.py','--name',args.name,'--port',port,
-            '--client',args.client,'--width',390,'--height',844,'--seconds',40 if args.choreography else 22,'--audio-observe'),
+            '--client',args.client,'--width',390,'--height',844,'--seconds',65 if args.showroom else 40 if args.choreography else 22,'--audio-observe'),
             cwd=ROOT,env=env,check=True,timeout=85)
         events=json.loads((ROOT/'.cache/rework-review'/args.name/'audio-events.json').read_text())
         def playing(name):
             return [e for e in events if e['kind']=='playing' and ('/'+name+'.wav') in e.get('src','')]
         if args.choreography:
-            names=['octopus_whip','octopus_combo','octopus_cutter','octopus_bulkhead','octopus_vortex','octopus_collapse']
+            names=['octopus_press','octopus_combo','octopus_cutter','octopus_bulkhead','octopus_vortex','octopus_collapse']
+            if args.showroom:names+=['showroom_break','showroom_blast','showroom_rebuild']
             counts={n:len(playing(n)) for n in names}
-            assert all(v>=2 for v in counts.values()),counts
+            assert all(v>=(1 if args.showroom else 2) for v in counts.values()),counts
             assert all(e['pos']<.18 for n in names for e in playing(n))
             report=dict(status='passed',real_main_game=True,isolated_player_state=True,
                 cues=counts,combo_contacts_per_recording=8,physical_android_tested=False,speaker_auditioned=False)
+            if args.showroom:report.update(locked_robot_preview=True,complete_rebuilds_observed=True)
             (out/'summary.json').write_text(json.dumps(report,indent=2))
             print(json.dumps(report,indent=2));return
         charge,servo,cut,hit = [playing(name) for name in
