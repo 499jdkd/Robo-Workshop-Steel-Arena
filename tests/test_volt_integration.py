@@ -279,10 +279,10 @@ class VoltPreviewIsolationTests(unittest.IsolatedAsyncioTestCase):
             for action in extended:
                 self.assertTrue(session.preview_robot("volt", action))
                 snapshot = (session.preview_identity, session.preview_action, session.preview_event)
-                for identity in set(DESIGNS) - {"volt", "titan", "cobra"}:
+                for identity in set(DESIGNS) - {"volt", "titan", "cobra", "octopus"}:
                     self.assertFalse(session.preview_robot(identity, action), (identity, action))
                     self.assertEqual((session.preview_identity, session.preview_action, session.preview_event), snapshot)
-            for identity in set(DESIGNS) - {"volt", "titan", "cobra"}:
+            for identity in set(DESIGNS) - {"volt", "titan", "cobra", "octopus"}:
                 controls = render_controls(preview_controls(session, identity))
                 self.assertEqual(sum(isinstance(control, ft.Button) and str(control.key).startswith("preview-")
                                      for control in controls), 4)

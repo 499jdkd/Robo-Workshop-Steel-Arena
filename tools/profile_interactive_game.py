@@ -116,7 +116,7 @@ async def main(page):
             while session.ui_alive:
                 for action in ([args.showcase_action] if args.showcase_action else ("attack", "special", "ultimate", "guard")):
                     session.preview_robot(args.robot, action)
-                    await asyncio.sleep(5.6 if args.robot == 'cobra' and action == 'ultimate' else 3.6 if args.robot == 'titan' and action == 'ultimate' else 2.8)
+                    await asyncio.sleep(6.1 if args.robot == 'octopus' and action == 'ultimate' else 5.6 if args.robot == 'cobra' and action == 'ultimate' else 3.6 if args.robot == 'titan' and action == 'ultimate' else 2.8)
         elif args.mode == "battle":
             await asyncio.sleep(2)
             while session.ui_alive:

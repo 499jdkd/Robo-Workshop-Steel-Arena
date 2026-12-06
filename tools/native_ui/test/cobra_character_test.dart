@@ -393,8 +393,26 @@ void main() {
       }
     final picture = recorder.endRecording(),
         image = await picture.toImage(1950, 3600);
+    final originalCodec = await ui.instantiateImageCodec(
+      File('../../docs/cobra-v46/all-actions.png').readAsBytesSync(),
+    );
+    final original = (await originalCodec.getNextFrame()).image;
+    final beforePixels = (await original.toByteData())!.buffer.asUint8List();
+    final afterPixels = (await image.toByteData())!.buffer.asUint8List();
+    expect(afterPixels.length, beforePixels.length);
+    var differences = 0;
+    for (var i = 0; i < beforePixels.length; i++) {
+      if (beforePixels[i] != afterPixels[i]) differences++;
+    }
+    expect(
+      differences,
+      0,
+      reason: 'Cobra v46 sixty approved frames must remain pixel-identical',
+    );
+    original.dispose();
+    originalCodec.dispose();
     final png = (await image.toByteData(format: ui.ImageByteFormat.png))!;
-    final out = Directory('../../.cache/cobra-v46/review')
+    final out = Directory('../../.cache/octopus-v47/cobra-regression')
       ..createSync(recursive: true);
     File(
       '${out.path}/all-actions.png',

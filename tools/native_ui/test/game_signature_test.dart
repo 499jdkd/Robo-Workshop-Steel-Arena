@@ -72,7 +72,9 @@ void main() {
             ).writeAsBytesSync(bytes!.buffer.asUint8List());
             frame.dispose();
           });
-          final recoveryFrames = id == 'cobra' && ultimate
+          final recoveryFrames = id == 'octopus' && ultimate
+              ? 330
+              : id == 'cobra' && ultimate
               ? 290
               : id == 'titan' && ultimate
               ? 170

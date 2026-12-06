@@ -47,9 +47,9 @@ def verify_events(events, *, robot='volt'):
     assert maximum==1,'Duplicate background instances overlap'
     gains=[e['gain'] for e in music if e['kind']=='gain' and 'music_workshop' in e['src']]
     assert len({round(g,5) for g in gains if 0<g<.115})>=4,'No real fade steps observed'
-    strike = {'titan':'titan_quake.wav', 'cobra':'cobra_crush.wav'}.get(robot, 'volt_storm.wav')
+    strike = {'titan':'titan_quake.wav', 'cobra':'cobra_crush.wav', 'octopus':'octopus_swarm.wav'}.get(robot, 'volt_storm.wav')
     storms=[e for e in events if e['kind']=='playing' and strike in e['src']]
-    low, high = (0, .18) if robot in {'titan','cobra'} else (.29, .45)
+    low, high = (0, .18) if robot in {'titan','cobra','octopus'} else (.29, .45)
     assert storms and low<=storms[-1]['pos']<high,'Character strike did not start at its actual cue'
     assert not any(e['kind']=='playing' and '/victory.wav' in e.get('src','') for e in events),'Legacy SFX duplicated the music jingle'
     return {'status':'passed','real_main_game':True,'isolated_player_state':True,
@@ -65,7 +65,7 @@ def verify_events(events, *, robot='volt'):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--name',default='volt-v36-music-live-02')
-    parser.add_argument('--robot',default='volt',choices=['volt','titan','cobra'])
+    parser.add_argument('--robot',default='volt',choices=['volt','titan','cobra','octopus'])
     parser.add_argument('--client',type=Path,default=ROOT/'.cache/volt-motion-v36/profile-client')
     parser.add_argument('--out-root',type=Path,default=ROOT/'.cache/volt-motion-v36')
     args=parser.parse_args()

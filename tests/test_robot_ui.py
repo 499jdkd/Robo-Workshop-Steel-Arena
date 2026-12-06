@@ -147,8 +147,20 @@ class RobotUITests(unittest.IsolatedAsyncioTestCase):
             await self.keyed(root, "robot-detail-back").on_click(None)
             self.assertEqual(self.session.robot_detail, "")
         for robot in ROBOTS:
-            if robot.id != "cobra":
+            if robot.id not in {"cobra", "octopus"}:
                 self.assertEqual(robot.image, f"art/portraits/{robot.id}.svg")
+
+    async def test_octopus_collection_portrait_stays_current_after_profile_return(self):
+        self.session.state = GameState(level=6, robot_levels={"octopus": 1}, active_robot="octopus", egg_id="")
+        root = self.root(shop_screen.ShopScreen)
+        for _ in range(2):
+            tile = self.keyed(root, "robot-open-octopus")
+            images = [c.src for c in render_controls(tile) if isinstance(c, ft.Image)]
+            self.assertEqual(images, ["art/portraits/octopus.png"])
+            await tile.on_click(None)
+            self.assertEqual(self.session.robot_detail, "octopus")
+            await self.keyed(root, "robot-detail-back").on_click(None)
+            self.assertEqual(self.session.robot_detail, "")
 
     async def test_classic_upgrades_tab_uses_real_hooks_and_controls(self):
         root = self.root(shop_screen.ShopScreen)
